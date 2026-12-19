@@ -25,8 +25,8 @@ export const appConfig: ApplicationConfig = {
     { provide: API_BASE_URL, useValue: 'https://api-gateway.example.com/v1' },
     // TranslateService is provided once here and shared as a singleton with all MFEs.
     // `lang` triggers the initial HTTP load of /i18n/en.json immediately at bootstrap.
-    // `defaultLanguage` is the fallback used when a key is missing in the active language.
-    provideTranslateService({ lang: 'en', defaultLanguage: 'en' }),
+    // `fallbackLang` is used when a key is missing in the active language.
+    provideTranslateService({ lang: 'en', fallbackLang: 'en' }),
     provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json' }),
   ],
 };

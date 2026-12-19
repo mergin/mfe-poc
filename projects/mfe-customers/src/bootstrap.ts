@@ -12,7 +12,7 @@ async function bootstrap() {
     ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   ) {
     const { worker } = await import('./mocks/browser');
-    await worker.start({ onUnhandledRequest: 'bypass' });
+    await worker.start({ onUnhandledFrame: 'bypass' });
   }
   return bootstrapApplication(App, appConfig);
 }

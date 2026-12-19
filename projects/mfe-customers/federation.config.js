@@ -1,4 +1,7 @@
-const { withNativeFederation, shareAll } = require('@angular-architects/native-federation/config');
+const {
+  withNativeFederation,
+  fromPackageJson,
+} = require('@angular-architects/native-federation/config');
 
 module.exports = withNativeFederation({
   name: 'mfe-customers',
@@ -7,18 +10,16 @@ module.exports = withNativeFederation({
     './Routes': './projects/mfe-customers/src/app/customers.routes.ts',
   },
 
-  shared: {
-    ...shareAll({ singleton: true, strictVersion: true, requiredVersion: 'auto' }),
-  },
+  shared: fromPackageJson({ singleton: true, strictVersion: true, requiredVersion: 'auto' }).patch(
+    ['@angular/*'],
+    { includeSecondaries: { keepAll: true } },
+  ),
+  sharedMappings: [],
 
-  skip: [
-    'rxjs/ajax',
-    'rxjs/fetch',
-    'rxjs/testing',
-    'rxjs/webSocket',
-  ],
+  skip: ['rxjs/ajax', 'rxjs/fetch', 'rxjs/testing', 'rxjs/webSocket'],
 
   features: {
     ignoreUnusedDeps: true,
+    denseExternals: true,
   },
 });

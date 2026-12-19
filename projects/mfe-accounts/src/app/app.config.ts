@@ -20,7 +20,7 @@ export const appConfig: ApplicationConfig = {
     // relying on the shell and so that the token exists before any route-level
     // providers are processed.  The value matches the shell's configuration.
     { provide: API_BASE_URL, useValue: 'https://api-gateway.example.com/v1' },
-    // Inherits the TranslateService singleton from the shell — does not create a new instance.
-    provideChildTranslateService({ extend: true }),
+    // This configuration is used only when the remote runs standalone.
+    provideChildTranslateService(),
   ],
 };

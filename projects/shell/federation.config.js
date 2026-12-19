@@ -1,12 +1,16 @@
-const { withNativeFederation, shareAll } = require('@angular-architects/native-federation/config');
+const {
+  withNativeFederation,
+  fromPackageJson,
+} = require('@angular-architects/native-federation/config');
 
 module.exports = withNativeFederation({
   name: 'shell',
 
-
-  shared: {
-    ...shareAll({ singleton: true, strictVersion: true, requiredVersion: 'auto' }),
-  },
+  shared: fromPackageJson({ singleton: true, strictVersion: true, requiredVersion: 'auto' }).patch(
+    ['@angular/*'],
+    { includeSecondaries: { keepAll: true } },
+  ),
+  sharedMappings: [],
 
   skip: [
     'rxjs/ajax',
@@ -23,6 +27,7 @@ module.exports = withNativeFederation({
     // New feature for more performance and avoiding
     // issues with node libs. Comment this out to
     // get the traditional behavior:
-    ignoreUnusedDeps: true
-  }
+    ignoreUnusedDeps: true,
+    denseExternals: true,
+  },
 });

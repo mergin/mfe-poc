@@ -14,12 +14,11 @@
     "importHelpers": true,
     "target": "ES2022",
     "module": "preserve",
-    "baseUrl": ".",
     "paths": {
-      "@mocks/*": ["mocks/*"],
-      "@shell/*": ["projects/shell/src/app/*"],
-      "@mfe-customers/*": ["projects/mfe-customers/src/app/*"],
-      "@mfe-accounts/*": ["projects/mfe-accounts/src/app/*"]
+      "@mocks/*": ["./mocks/*"],
+      "@shell/*": ["./projects/shell/src/app/*"],
+      "@mfe-customers/*": ["./projects/mfe-customers/src/app/*"],
+      "@mfe-accounts/*": ["./projects/mfe-accounts/src/app/*"]
     }
   },
   "angularCompilerOptions": {

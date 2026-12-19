@@ -8,15 +8,29 @@ export default defineConfig({
   workers: process.env['CI'] ? 1 : undefined,
   reporter: [['html'], ['junit', { outputFile: 'test-results/e2e-junit.xml' }]],
   use: {
-    baseURL: 'http://127.0.0.1:4200',
+    baseURL: 'http://localhost:4200',
     trace: 'on-first-retry',
   },
-  webServer: {
-    command: 'npm run start:all',
-    url: 'http://127.0.0.1:4200',
-    reuseExistingServer: !process.env['CI'],
-    timeout: 180_000,
-  },
+  webServer: [
+    {
+      command: 'npm run start:mfe-customers',
+      url: 'http://localhost:4201/remoteEntry.json',
+      reuseExistingServer: !process.env['CI'],
+      timeout: 180_000,
+    },
+    {
+      command: 'npm run start:mfe-accounts',
+      url: 'http://localhost:4202/remoteEntry.json',
+      reuseExistingServer: !process.env['CI'],
+      timeout: 180_000,
+    },
+    {
+      command: 'npm run start:shell',
+      url: 'http://localhost:4200',
+      reuseExistingServer: !process.env['CI'],
+      timeout: 180_000,
+    },
+  ],
   projects: [
     {
       name: 'chromium',

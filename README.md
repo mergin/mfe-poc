@@ -1,6 +1,6 @@
 # Microfrontend POC
 
-An Angular **micro-frontend proof-of-concept** built with [Native Federation](https://www.npmjs.com/package/@angular-architects/native-federation) and Angular 21.
+An Angular **micro-frontend proof-of-concept** built with [Native Federation](https://www.npmjs.com/package/@angular-architects/native-federation) and Angular 22.
 
 ## Table of contents
 
@@ -50,7 +50,7 @@ An Angular **micro-frontend proof-of-concept** built with [Native Federation](ht
 | Concern            | Solution                                                                                                                                         |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Module federation  | `@angular-architects/native-federation` — ES import maps, no Webpack                                                                             |
-| Shared singletons  | `shareAll({ singleton: true })` in each `federation.config.js`                                                                                   |
+| Shared singletons  | `fromPackageJson({ singleton: true })` in each `federation.config.js`, with Angular secondary entry points retained                                |
 | HTTP client        | Provided **once** in the shell; automatically shared with all MFEs                                                                               |
 | Auth               | `authInterceptor` in the shell attaches `Authorization: Bearer <token>` to every request                                                         |
 | API base URL       | `API_BASE_URL` injection token provided in the shell as `https://api-gateway.example.com/v1`                                                     |
@@ -219,9 +219,12 @@ The shell has **zero knowledge** of internal MFE routes. Each remote exposes onl
 ## Prerequisites
 
 ```bash
-node >= 20
+node ^22.22.3 || ^24.15.0 || >=26.0.0
 npm  >= 11
 ```
+
+The recommended Node version is specified in `.nvmrc`; use `nvm install` and `nvm use` with a
+compatible Node version manager to select it.
 
 > This project pins its package manager via `"packageManager": "npm@11.8.0"` in `package.json`.
 > If you use [Corepack](https://nodejs.org/api/corepack.html), run `corepack enable` once so npm is
@@ -272,6 +275,8 @@ npm run start:mfe-accounts   # http://localhost:4202  (standalone)
 
 ```bash
 # Full production build (remotes first, then shell — order matters)
+npm run build
+# Or explicitly:
 npm run build:all
 
 # Individual builds
@@ -556,7 +561,7 @@ This repository has three automated test layers:
 - **Render tests** (`*.render.spec.ts`) with Vitest + TestBed.
 - **End-to-end tests** with [Playwright](https://playwright.dev/) from the top-level `e2e/` folder.
 
-Unit tests run without servers; Playwright tests start all three apps automatically using `start:all`.
+Unit tests run without servers; Playwright starts both remotes and the shell automatically.
 For pipeline behavior and CI artifacts, see [CI overview](#ci-overview).
 
 Render tests follow the `*.render.spec.ts` naming convention and live next to the component they verify.
@@ -621,8 +626,8 @@ All E2E specs live under the top-level `e2e/` folder and are grouped by domain:
 
 Playwright uses `playwright.config.ts` with:
 
-- `baseURL: http://127.0.0.1:4200`
-- `webServer.command: npm run start:all`
+- `baseURL: http://localhost:4200`
+- separate `webServer` entries that wait for both remote entries and the shell
 - reporters: HTML + JUnit (`test-results/e2e-junit.xml`)
 
 ### What is tested
@@ -634,12 +639,12 @@ Playwright uses `playwright.config.ts` with:
 
 ### Test stack
 
-- **Runner**: Vitest 4 (managed by `@angular/build:unit-test`, jsdom environment)
+- **Runner**: Vitest 5 (managed by `@angular/build:unit-test`, jsdom environment)
 - **HTTP mocking**: `HttpTestingController` — no network calls, no running servers needed
 - **Mock data**: shared fixture in `mocks/db.ts` (`customersDb`, `accountsDb`)
 - **Globals**: `describe`/`it`/`expect`/`beforeAll` etc. are available globally via `"types": ["vitest/globals"]` in `tsconfig.spec.json`
 
-> **Note:** `msw/node` (Service Worker mocking) is intentionally **not** used in unit tests — importing it causes the `@angular/build:unit-test` Vitest runner to hang. Unit tests use Angular testing utilities, while Playwright E2E runs against the browser apps started by `start:all`.
+> **Note:** `msw/node` (Service Worker mocking) is intentionally **not** used in unit tests — importing it causes the `@angular/build:unit-test` Vitest runner to hang. Unit tests use Angular testing utilities, while Playwright E2E starts the browser apps separately.
 
 ---
 
@@ -817,13 +822,16 @@ The base URL matches the `API_BASE_URL` token value: `https://api-gateway.exampl
 MSW is **active by default on `localhost`** — no flags or environment variables needed. The check in `bootstrap.ts` is:
 
 ```typescript
-if (typeof window !== 'undefined' && location.hostname === 'localhost') {
+if (
+  typeof window !== 'undefined' &&
+  ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+) {
   const { worker } = await import('./mocks/browser');
-  await worker.start({ onUnhandledRequest: 'bypass' });
+  await worker.start({ onUnhandledFrame: 'bypass' });
 }
 ```
 
-`onUnhandledRequest: 'bypass'` means any request that does not match a handler (e.g. federation `remoteEntry.json` fetches) passes through to the network unchanged.
+`onUnhandledFrame: 'bypass'` means any request that does not match a handler (e.g. federation `remoteEntry.json` fetches) passes through to the network unchanged.
 
 To **disable** the mocks while keeping `ng serve` running, open DevTools and unregister the Service Worker under **Application → Service Workers**.
 
@@ -851,24 +859,23 @@ MSW's **`msw/node`** (`mocks/server.ts`) is **not used in unit tests**. Importin
 
 ## Internationalisation (i18n)
 
-Translations are handled by [`@ngx-translate/core`](https://github.com/ngx-translate/core) v17
-with [`@ngx-translate/http-loader`](https://github.com/ngx-translate/http-loader) v17.
+Translations are handled by [`@ngx-translate/core`](https://github.com/ngx-translate/core) v18
+with [`@ngx-translate/http-loader`](https://github.com/ngx-translate/http-loader) v18.
 
 ### How it works
 
 ```
 Bootstrap (shell)
   └── app.config.ts
-        ├── provideTranslateService({ lang: 'en', defaultLanguage: 'en' })
+        ├── provideTranslateService({ lang: 'en', fallbackLang: 'en' })
         │     └── triggers translate.use('en') at bootstrap
         │           └── HTTP GET /i18n/en.json  ← loaded once, cached for the session
         └── provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json' })
 ```
 
-`TranslateService` is provided **once in the shell** and shared as a singleton with all MFEs via
-Angular's DI tree. Each MFE's `app.config.ts` calls `provideChildTranslateService({ extend: true })`
-— this wires the MFE into the shell's existing service without creating a new instance or firing
-another network request.
+The shell provides `TranslateService` to the remote routes through Angular's DI tree. Each MFE's
+standalone `app.config.ts` calls `provideChildTranslateService()`; it is not used when the shell
+loads that MFE's exposed routes.
 
 Templates use the `TranslatePipe` to render keys:
 

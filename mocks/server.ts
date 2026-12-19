@@ -1,5 +1,5 @@
 /**
- * MSW Node server used by Vitest tests.
+ * MSW Node server for integration tests outside the Angular test builder.
  * Import `server` in a `beforeAll` / `afterAll` pair, or use the provided
  * `setupMswServer()` helper that wires everything up automatically.
  */
@@ -16,7 +16,7 @@ export const server = setupServer(...customerHandlers, ...accountHandlers);
  * `server.use(...)`.
  */
 export function setupMswServer(): void {
-  beforeAll(() => server.listen({ onUnhandledRequest: 'bypass' }));
+  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => server.resetHandlers());
   afterAll(() => server.close());
 }
