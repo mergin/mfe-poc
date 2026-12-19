@@ -32,7 +32,7 @@
     "build:shell": "ng build shell",
     "build:all": "npm run build:mfe-customers && npm run build:mfe-accounts && npm run build:shell",
     "clean": "rm -rf package-lock.json dist/ node_modules/",
-    "rebuild": "npm run clean && npm install && npm run build:all",
+    "rebuild": "npm run clean && npm install && npm run test:e2e:install && npm run build:all",
     "lint:shell": "ng lint shell --fix",
     "lint:mfe-customers": "ng lint mfe-customers --fix",
     "lint:mfe-accounts": "ng lint mfe-accounts --fix",
