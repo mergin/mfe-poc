@@ -81,4 +81,21 @@ describe('App (shell)', () => {
     expect(skipLink?.getAttribute('href')).toBe('#main-content');
     expect(main?.getAttribute('tabindex')).toBe('-1');
   });
+
+  it('should move focus to the main landmark when the skip link is activated', async () => {
+    // ARRANGE
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    // ACT
+    const skipLink = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>(
+      'a.skip-link',
+    );
+    skipLink?.click();
+    fixture.detectChanges();
+
+    // ASSERT
+    const main = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('#main-content');
+    expect(document.activeElement).toBe(main);
+  });
 });

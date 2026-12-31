@@ -38,6 +38,13 @@ export class App {
       .subscribe(() => this.handleRouteChange());
   }
 
+  /** Moves keyboard focus to the main landmark when the skip link is activated. */
+  skipToMain(event: Event): void {
+    event.preventDefault();
+    const main = this.document.querySelector<HTMLElement>('#main-content');
+    main?.focus();
+  }
+
   /** Moves focus to the page heading after navigation, except for the initial load. */
   private handleRouteChange(): void {
     if (!this.hasHandledInitialNavigation) {
