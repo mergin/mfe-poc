@@ -39,6 +39,27 @@ for (const route of [
 }
 
 for (const route of [
+  { url: 'http://localhost:4201/customers', heading: 'Customers', table: true },
+  { url: 'http://localhost:4201/customers/c-001', heading: 'Alice Martínez', table: false },
+  { url: 'http://localhost:4202/accounts', heading: 'Accounts', table: true },
+  {
+    url: 'http://localhost:4202/accounts/a-001',
+    heading: 'Account number ES12-0049-0001',
+    table: false,
+  },
+]) {
+  test(`scans the standalone ${route.url} page`, async ({ page }, testInfo) => {
+    await page.goto(route.url);
+    await expect(page.getByRole('heading', { name: route.heading })).toBeVisible();
+    if (route.table) {
+      await expect(page.locator('tbody tr').first()).toBeVisible();
+    }
+
+    expectNoViolations(await scanAccessibility(page, testInfo), route.url);
+  });
+}
+
+for (const route of [
   { path: '/customers', loading: 'Loading customers…', error: 'Failed to load customers.' },
   { path: '/customers/c-001', loading: 'Loading customer…', error: 'Failed to load customer.' },
   { path: '/accounts', loading: 'Loading accounts…', error: 'Failed to load accounts.' },
