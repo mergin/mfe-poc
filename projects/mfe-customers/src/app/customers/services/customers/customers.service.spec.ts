@@ -71,6 +71,42 @@ describe('CustomersService', () => {
       expect(req.request.method).toBe('GET');
       req.flush(expected);
     });
+
+    it('accepts an empty customer list', async () => {
+      // ARRANGE
+      const { service, controller } = await setup();
+      const next = vi.fn();
+
+      // ACT
+      service.getAll().subscribe(next);
+      controller.expectOne('https://api-gateway.example.com/v1/customers').flush([]);
+
+      // ASSERT
+      expect(next).toHaveBeenCalledWith([]);
+    });
+
+    it.each([
+      { description: 'non-array response', body: { customers: [] } },
+      { description: 'null item', body: [null] },
+      { description: 'missing name', body: [{ ...customersDb[0], name: undefined }] },
+      { description: 'invalid status', body: [{ ...customersDb[0], status: 'pending' }] },
+      { description: 'invalid email type', body: [{ ...customersDb[0], email: 123 }] },
+      { description: 'partially valid list', body: [customersDb[0], { id: 'invalid' }] },
+    ])('rejects a $description', async ({ body }) => {
+      // ARRANGE
+      const { service, controller } = await setup();
+      const next = vi.fn();
+      const error = vi.fn();
+
+      // ACT
+      service.getAll().subscribe({ next, error });
+      controller.expectOne('https://api-gateway.example.com/v1/customers').flush(body);
+
+      // ASSERT
+      expect(next).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalledOnce();
+      expect(error.mock.calls[0][0]).toBeInstanceOf(Error);
+    });
   });
 
   describe('get(id)', () => {
@@ -117,6 +153,24 @@ describe('CustomersService', () => {
         `https://api-gateway.example.com/v1/customers/${nonExistentId}`,
       );
       req.flush({ message: 'Not found' }, { status: 404, statusText: 'Not Found' });
+    });
+
+    it('rejects malformed customer detail responses without exposing their contents', async () => {
+      // ARRANGE
+      const { service, controller } = await setup();
+      const next = vi.fn();
+      const error = vi.fn();
+
+      // ACT
+      service.get('c-001').subscribe({ next, error });
+      controller
+        .expectOne('https://api-gateway.example.com/v1/customers/c-001')
+        .flush({ ...customersDb[0], id: 123, secret: 'private' });
+
+      // ASSERT
+      expect(next).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalledOnce();
+      expect(error.mock.calls[0][0]).toEqual(new Error('Invalid customer response.'));
     });
   });
 });

@@ -1,13 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideZonelessChangeDetection } from '@angular/core';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
+import { provideHttpClient, withFetch } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { AccountDetailComponent } from './account-detail.component';
 import { AccountsService } from '../services/accounts';
 import { AccountsServiceSpy } from '../services/accounts';
 import { accountsDb } from '@mocks/db';
+import { API_BASE_URL } from '../../core/api.config';
 
 async function setup(id: string) {
   TestBed.resetTestingModule();
@@ -33,6 +36,52 @@ describe('AccountDetailComponent', () => {
 
   afterEach(() => {
     /* no HTTP to verify when using spy */
+  });
+
+  describe('AccountDetailComponent response validation', () => {
+    async function setup() {
+      await TestBed.configureTestingModule({
+        imports: [AccountDetailComponent],
+        providers: [
+          provideZonelessChangeDetection(),
+          provideRouter([]),
+          provideHttpClient(withFetch()),
+          provideHttpClientTesting(),
+          provideTranslateService(),
+          { provide: API_BASE_URL, useValue: 'https://api-gateway.example.com/v1' },
+        ],
+      }).compileComponents();
+      const translate = TestBed.inject(TranslateService);
+      translate.setTranslation('en', {
+        accounts: { detail: { error: 'Failed to load account.' } },
+      });
+      translate.use('en');
+      const fixture = TestBed.createComponent(AccountDetailComponent);
+      fixture.componentRef.setInput('id', accountsDb[0].id);
+      return { fixture, controller: TestBed.inject(HttpTestingController) };
+    }
+
+    afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+    it('shows an accessible error instead of rendering malformed account data', async () => {
+      // ARRANGE
+      const { fixture, controller } = await setup();
+
+      // ACT
+      fixture.detectChanges();
+      controller
+        .expectOne(`https://api-gateway.example.com/v1/accounts/${accountsDb[0].id}`)
+        .flush({ ...accountsDb[0], balance: 'invalid' });
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      // ASSERT
+      const element = fixture.nativeElement as HTMLElement;
+      expect(element.querySelector('[role="alert"]')?.textContent).toContain(
+        'Failed to load account.',
+      );
+      expect(element.querySelector('.detail-grid')).toBeNull();
+    });
   });
 
   it('should create and load customer', async () => {

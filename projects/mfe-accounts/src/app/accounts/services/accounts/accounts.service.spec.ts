@@ -71,6 +71,46 @@ describe('AccountsService', () => {
       expect(req.request.method).toBe('GET');
       req.flush(expected);
     });
+
+    it('accepts an empty account list', async () => {
+      // ARRANGE
+      const { service, controller } = await setup();
+      const next = vi.fn();
+
+      // ACT
+      service.getAll().subscribe(next);
+      controller.expectOne('https://api-gateway.example.com/v1/accounts').flush([]);
+
+      // ASSERT
+      expect(next).toHaveBeenCalledWith([]);
+    });
+
+    it.each([
+      { description: 'non-array response', body: { accounts: [] } },
+      { description: 'null item', body: [null] },
+      {
+        description: 'missing account number',
+        body: [{ ...accountsDb[0], accountNumber: undefined }],
+      },
+      { description: 'invalid type', body: [{ ...accountsDb[0], type: 'investment' }] },
+      { description: 'invalid balance', body: [{ ...accountsDb[0], balance: '42' }] },
+      { description: 'non-finite balance', body: [{ ...accountsDb[0], balance: Infinity }] },
+      { description: 'partially valid list', body: [accountsDb[0], { id: 'invalid' }] },
+    ])('rejects a $description', async ({ body }) => {
+      // ARRANGE
+      const { service, controller } = await setup();
+      const next = vi.fn();
+      const error = vi.fn();
+
+      // ACT
+      service.getAll().subscribe({ next, error });
+      controller.expectOne('https://api-gateway.example.com/v1/accounts').flush(body);
+
+      // ASSERT
+      expect(next).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalledOnce();
+      expect(error.mock.calls[0][0]).toBeInstanceOf(Error);
+    });
   });
 
   describe('get(id)', () => {
@@ -115,6 +155,24 @@ describe('AccountsService', () => {
         `https://api-gateway.example.com/v1/accounts/${nonExistentId}`,
       );
       req.flush({ message: 'Not found' }, { status: 404, statusText: 'Not Found' });
+    });
+
+    it('rejects malformed account detail responses without exposing their contents', async () => {
+      // ARRANGE
+      const { service, controller } = await setup();
+      const next = vi.fn();
+      const error = vi.fn();
+
+      // ACT
+      service.get('a-001').subscribe({ next, error });
+      controller
+        .expectOne('https://api-gateway.example.com/v1/accounts/a-001')
+        .flush({ ...accountsDb[0], ownerId: null, secret: 'private' });
+
+      // ASSERT
+      expect(next).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalledOnce();
+      expect(error.mock.calls[0][0]).toEqual(new Error('Invalid account response.'));
     });
   });
 });

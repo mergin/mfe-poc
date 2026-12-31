@@ -3,11 +3,14 @@ import { provideRouter } from '@angular/router';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
+import { provideHttpClient, withFetch } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { CustomerListComponent } from './customer-list.component';
 import { customersDb } from '@mocks/db';
 import { CustomersService } from '../services/customers';
 import { CustomersServiceSpy } from '../services/customers';
+import { API_BASE_URL } from '../../core/api.config';
 
 async function setup() {
   TestBed.resetTestingModule();
@@ -44,6 +47,53 @@ describe('CustomerListComponent', () => {
 
     expect(fixture.componentInstance).toBeTruthy();
     expect(customersService.getAll).toHaveBeenCalled();
+  });
+
+  describe('CustomerListComponent response validation', () => {
+    async function setup() {
+      await TestBed.configureTestingModule({
+        imports: [CustomerListComponent],
+        providers: [
+          provideZonelessChangeDetection(),
+          provideRouter([]),
+          provideHttpClient(withFetch()),
+          provideHttpClientTesting(),
+          provideTranslateService(),
+          { provide: API_BASE_URL, useValue: 'https://api-gateway.example.com/v1' },
+        ],
+      }).compileComponents();
+      const translate = TestBed.inject(TranslateService);
+      translate.setTranslation('en', {
+        customers: { list: { error: 'Failed to load customers.' } },
+      });
+      translate.use('en');
+      return {
+        fixture: TestBed.createComponent(CustomerListComponent),
+        controller: TestBed.inject(HttpTestingController),
+      };
+    }
+
+    afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+    it('shows an accessible error instead of rendering a malformed customer list', async () => {
+      // ARRANGE
+      const { fixture, controller } = await setup();
+
+      // ACT
+      fixture.detectChanges();
+      controller
+        .expectOne('https://api-gateway.example.com/v1/customers')
+        .flush([customersDb[0], { id: 'invalid' }]);
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      // ASSERT
+      const element = fixture.nativeElement as HTMLElement;
+      expect(element.querySelector('[role="alert"]')?.textContent).toContain(
+        'Failed to load customers.',
+      );
+      expect(element.querySelector('table')).toBeNull();
+    });
   });
 
   it('should show loading state before data arrives', async () => {

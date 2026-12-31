@@ -840,6 +840,11 @@ All handlers simulate realistic network latency via MSW's `delay()` helper.
 
 The base URL matches the `API_BASE_URL` token value: `https://api-gateway.example.com/v1`.
 
+The customer and account services check required response fields, field types, enum values, and
+finite account balances before exposing data to components. Invalid responses surface the existing
+localized error state without displaying the response body. Empty lists are accepted. These checks
+are not a complete OpenAPI validation; for example, they do not validate email syntax.
+
 ### Activating the mocks
 
 MSW is **active by default on `localhost`** — no flags or environment variables needed. The check in `bootstrap.ts` is:
