@@ -78,6 +78,11 @@
   --nav-link-padding: 0.4rem 0.9rem;
 }
 
+a:focus-visible {
+  outline: 3px solid var(--color-shell-primary);
+  outline-offset: 3px;
+}
+
 // ============================================================================
 // Media Query Mixins
 // ============================================================================

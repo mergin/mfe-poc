@@ -45,7 +45,7 @@ export class App {
     main?.focus();
   }
 
-  /** Moves focus to the page heading after navigation, except for the initial load. */
+  /** Moves focus to the new page after navigation, except for the initial load. */
   private handleRouteChange(): void {
     if (!this.hasHandledInitialNavigation) {
       this.hasHandledInitialNavigation = true;
@@ -54,13 +54,16 @@ export class App {
 
     afterNextRender(
       () => {
-        const heading = this.document.querySelector<HTMLElement>('#main-content h1');
-        if (!heading) {
+        const main = this.document.querySelector<HTMLElement>('#main-content');
+        if (!main) {
           return;
         }
 
-        heading.setAttribute('tabindex', '-1');
-        heading.focus();
+        const heading = main.querySelector<HTMLElement>('h1');
+        if (heading) {
+          heading.setAttribute('tabindex', '-1');
+        }
+        (heading ?? main).focus();
       },
       { injector: this.injector },
     );

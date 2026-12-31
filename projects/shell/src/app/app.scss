@@ -49,6 +49,7 @@
   gap: var(--spacing-sm);
 
   a {
+    display: inline-block;
     color: rgba(255, 255, 255, 0.8);
     text-decoration: none;
     padding: var(--nav-link-padding);
@@ -68,13 +69,13 @@
       outline: 2px solid rgba(255, 255, 255, 0.6);
       outline-offset: 2px;
     }
+  }
 
-    &.active {
-      background: rgba(255, 255, 255, 0.2);
-      color: var(--color-white);
-      font-weight: 700;
-      box-shadow: inset 0 -2px var(--color-white);
-    }
+  .active a {
+    background: rgba(255, 255, 255, 0.2);
+    color: var(--color-white);
+    font-weight: 700;
+    box-shadow: inset 0 -2px var(--color-white);
   }
 }
 

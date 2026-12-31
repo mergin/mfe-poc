@@ -12,22 +12,26 @@
     class="shell-nav"
     aria-label="Main navigation"
   >
-    <a
-      routerLink="/customers"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-      [routerLinkActiveOptions]="{ exact: true }"
-      [attr.aria-label]="'nav.customers' | translate"
-      >{{ 'nav.customers' | translate }}</a
-    >
-    <a
-      routerLink="/accounts"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-      [routerLinkActiveOptions]="{ exact: true }"
-      [attr.aria-label]="'nav.accounts' | translate"
-      >{{ 'nav.accounts' | translate }}</a
-    >
+    <span routerLinkActive="active">
+      <a
+        routerLink="/customers"
+        routerLinkActive="current"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+        [attr.aria-label]="'nav.customers' | translate"
+        >{{ 'nav.customers' | translate }}</a
+      >
+    </span>
+    <span routerLinkActive="active">
+      <a
+        routerLink="/accounts"
+        routerLinkActive="current"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+        [attr.aria-label]="'nav.accounts' | translate"
+        >{{ 'nav.accounts' | translate }}</a
+      >
+    </span>
   </nav>
 </header>
 
