@@ -1,17 +1,21 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
-async function scanAccessibility(page: Page, testInfo: TestInfo) {
+async function scanAccessibility(page: Page, testInfo: TestInfo, name = 'axe-results') {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
     .analyze();
 
-  await testInfo.attach('axe-results', {
+  await testInfo.attach(name, {
     body: JSON.stringify(results, null, 2),
     contentType: 'application/json',
   });
 
   return results;
+}
+
+function expectNoViolations(results: Awaited<ReturnType<typeof scanAccessibility>>, route: string) {
+  expect(results.violations, `axe violations on ${route}`).toEqual([]);
 }
 
 for (const route of [
@@ -30,17 +34,51 @@ for (const route of [
     }
 
     const results = await scanAccessibility(page, testInfo);
-    const blockingViolations = results.violations.filter(
-      violation => violation.impact !== 'minor' && violation.impact !== 'moderate',
-    );
-    const nonBlockingViolations = results.violations.filter(
-      violation => violation.impact === 'minor' || violation.impact === 'moderate',
-    );
-    if (nonBlockingViolations.length > 0) {
-      console.warn(`Non-blocking axe violations on ${route.path}:`, nonBlockingViolations);
-    }
+    expectNoViolations(results, route.path);
+  });
+}
 
-    expect(blockingViolations).toEqual([]);
+for (const route of [
+  { path: '/customers', loading: 'Loading customers…', error: 'Failed to load customers.' },
+  { path: '/customers/c-001', loading: 'Loading customer…', error: 'Failed to load customer.' },
+  { path: '/accounts', loading: 'Loading accounts…', error: 'Failed to load accounts.' },
+  { path: '/accounts/a-001', loading: 'Loading account…', error: 'Failed to load account.' },
+]) {
+  test(`scans loading and error states on ${route.path}`, async ({ page }, testInfo) => {
+    await page.addInitScript(path => {
+      const originalFetch = window.fetch.bind(window);
+      window.fetch = async (...args) => {
+        const request = args[0];
+        const url = new URL(
+          request instanceof Request ? request.url : String(request),
+          location.href,
+        );
+        if (url.hostname === 'api-gateway.example.com' && url.pathname === `/v1${path}`) {
+          await new Promise<void>(resolve => {
+            window.addEventListener('release-api-error', () => resolve(), { once: true });
+            Reflect.set(window, 'apiRequestWaiting', true);
+          });
+          return new Response('{"message":"Server error"}', {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+        return originalFetch(...args);
+      };
+    }, route.path);
+
+    await page.goto(route.path);
+    await page.waitForFunction(() => Reflect.get(window, 'apiRequestWaiting') === true);
+    await expect(page.getByRole('status')).toContainText(route.loading);
+    await expect(page.getByRole('status')).toHaveAttribute('aria-live', 'polite');
+    expectNoViolations(
+      await scanAccessibility(page, testInfo, 'axe-loading'),
+      `${route.path} loading`,
+    );
+
+    await page.evaluate(() => window.dispatchEvent(new Event('release-api-error')));
+    await expect(page.getByRole('alert')).toContainText(route.error);
+    expectNoViolations(await scanAccessibility(page, testInfo, 'axe-error'), `${route.path} error`);
   });
 }
 

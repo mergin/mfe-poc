@@ -54,7 +54,7 @@ An Angular **micro-frontend proof-of-concept** built with [Native Federation](ht
 | HTTP client        | Provided **once** in the shell; automatically shared with all MFEs                                                                               |
 | Auth               | `authInterceptor` in the shell attaches `Authorization: Bearer <token>` to every request                                                         |
 | API base URL       | `API_BASE_URL` injection token provided in the shell as `https://api-gateway.example.com/v1`                                                     |
-| Translations       | `TranslateService` provided **once** in the shell; MFEs use `provideChildTranslateService`                                                       |
+| Translations       | `TranslateService` provided in the shell or by each MFE when running standalone                                                                  |
 | Change detection   | `OnPush` everywhere                                                                                                                              |
 | State              | Angular `resource()` + signals                                                                                                                   |
 | Routing            | `withComponentInputBinding()` — route params map directly to `input()` signals                                                                   |
@@ -146,7 +146,7 @@ mfe-poc/
     │           ├── app.html
     │           ├── app.routes.ts      # Standalone wrapper (for ng serve mfe-customers)
     │           ├── app.routes.server.ts
-    │           ├── app.config.ts      # provideRouter, provideHttpClient, provideChildTranslateService
+    │           ├── app.config.ts      # provideRouter, provideHttpClient, standalone translations
     │           ├── app.config.server.ts
     │           ├── app.render.spec.ts
     │           ├── customers.routes.ts  # CUSTOMERS_ROUTES (exposed to shell)
@@ -179,7 +179,7 @@ mfe-poc/
                 ├── app.html
                 ├── app.routes.ts      # Standalone wrapper (for ng serve mfe-accounts)
                 ├── app.routes.server.ts
-                ├── app.config.ts      # provideRouter, provideHttpClient, provideChildTranslateService
+                ├── app.config.ts      # provideRouter, provideHttpClient, standalone translations
                 ├── app.config.server.ts
                 ├── app.render.spec.ts
                 ├── accounts.routes.ts  # ACCOUNTS_ROUTES (exposed to shell)
@@ -632,9 +632,9 @@ Playwright uses `playwright.config.ts` with:
 - reporters: HTML + JUnit (`test-results/e2e-junit.xml`)
 
 The axe scans run with `npm run test:e2e` (and therefore `npm run test:ci`), or on their own with
-`npx playwright test e2e/shell/accessibility.spec.ts`. Serious and critical violations fail the
-test; lower-impact findings are logged. Full results, including items needing manual review, are
-attached to the Playwright HTML report. Automated scans do not replace manual accessibility tests.
+`npx playwright test e2e/shell/accessibility.spec.ts`. Violations of any impact fail the test.
+Full results, including items needing manual review, are attached to the Playwright HTML report.
+Automated scans do not replace manual accessibility tests.
 
 ### What is tested
 
@@ -879,9 +879,9 @@ Bootstrap (shell)
         └── provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json' })
 ```
 
-The shell provides `TranslateService` to the remote routes through Angular's DI tree. Each MFE's
-standalone `app.config.ts` calls `provideChildTranslateService()`; it is not used when the shell
-loads that MFE's exposed routes.
+The shell provides `TranslateService` to the remote routes through Angular's DI tree. When an MFE
+runs standalone, its own `app.config.ts` provides the translation service and HTTP loader instead;
+that configuration is not used when the shell loads the MFE's exposed routes.
 
 Templates use the `TranslatePipe` to render keys:
 
@@ -898,7 +898,8 @@ Templates use the `TranslatePipe` to render keys:
 ### Translation files
 
 All translation files live under **`projects/shell/public/i18n/`** — they are served as static
-assets by the shell and loaded at runtime via HTTP.
+assets by the shell and copied to each standalone MFE's `i18n/` assets by the Angular build.
+Each app loads them at runtime via HTTP.
 
 | File                                 | Language |
 | ------------------------------------ | -------- |

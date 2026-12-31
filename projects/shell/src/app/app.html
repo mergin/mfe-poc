@@ -3,14 +3,14 @@
   href="#main-content"
   (click)="skipToMain($event)"
 >
-  Skip to main content
+  {{ 'nav.skipToMain' | translate }}
 </a>
 
 <header class="shell-header">
   <span class="shell-brand">Microfrontend POC</span>
   <nav
     class="shell-nav"
-    aria-label="Main navigation"
+    [attr.aria-label]="'nav.main' | translate"
   >
     <span routerLinkActive="active">
       <a

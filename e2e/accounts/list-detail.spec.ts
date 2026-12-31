@@ -10,6 +10,8 @@ test('renders account list, opens detail, and navigates back', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'Accounts' })).toBeVisible();
   await expect(page.locator('tbody tr')).toHaveCount(6);
   await expect(page.locator('tbody tr').first()).toContainText('ES12-0049-0001');
+  await expect(page.getByRole('table', { name: 'Account list' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'View account ES12-0049-0001' })).toBeVisible();
 
   await page.locator('tbody tr').first().getByRole('link', { name: /View/ }).click();
 

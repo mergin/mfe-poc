@@ -174,6 +174,11 @@
 							{
 								"glob": "**/*",
 								"input": "projects/mfe-customers/public"
+							},
+							{
+								"glob": "**/*",
+								"input": "projects/shell/public/i18n",
+								"output": "i18n"
 							}
 						],
 						"styles": [
@@ -284,6 +289,11 @@
 							{
 								"glob": "**/*",
 								"input": "projects/mfe-accounts/public"
+							},
+							{
+								"glob": "**/*",
+								"input": "projects/shell/public/i18n",
+								"output": "i18n"
 							}
 						],
 						"styles": [

@@ -1,36 +1,78 @@
 <div class="mfe-container">
   <h1 class="margin-top-md margin-bottom-md">{{ 'accounts.list.title' | translate }}</h1>
 
-  @if (accounts.isLoading()) {
-    <p class="state-msg">{{ 'accounts.list.loading' | translate }}</p>
-  } @else if (accounts.error()) {
-    <p class="state-msg error">{{ 'accounts.list.error' | translate }}</p>
-  } @else {
-    <table>
-      <thead>
-        <tr>
-          <th>{{ 'accounts.detail.fields.accountNumber' | translate }}</th>
-          <th>{{ 'accounts.detail.fields.type' | translate }}</th>
-          <th>{{ 'accounts.detail.fields.balance' | translate }}</th>
-          <th>Owner ID</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (account of accounts.value(); track account.id) {
+  <div
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    @if (accounts.isLoading()) {
+      <p class="state-msg">{{ 'accounts.list.loading' | translate }}</p>
+    }
+  </div>
+  <div
+    role="alert"
+    aria-atomic="true"
+  >
+    @if (accounts.error()) {
+      <p class="state-msg error">{{ 'accounts.list.error' | translate }}</p>
+    }
+  </div>
+  @if (!accounts.isLoading() && !accounts.error()) {
+    <p
+      class="table-scroll-hint"
+      id="account-table-hint"
+    >
+      {{ 'common.scrollTable' | translate }}
+    </p>
+    <div
+      class="table-scroll"
+      role="region"
+      aria-labelledby="account-table-caption"
+      aria-describedby="account-table-hint"
+      tabindex="0"
+    >
+      <table>
+        <caption id="account-table-caption">
+          {{
+            'accounts.list.caption' | translate
+          }}
+        </caption>
+        <thead>
           <tr>
-            <td>{{ account.accountNumber }}</td>
-            <td>
-              <span [class]="'badge badge--' + account.type">{{
-                'accounts.detail.type.' + account.type | translate
-              }}</span>
-            </td>
-            <td class="balance">{{ account.balance | number: '1.2-2' }} {{ account.currency }}</td>
-            <td>{{ account.ownerId }}</td>
-            <td><a [routerLink]="[account.id]">View →</a></td>
+            <th scope="col">{{ 'accounts.detail.fields.accountNumber' | translate }}</th>
+            <th scope="col">{{ 'accounts.detail.fields.type' | translate }}</th>
+            <th scope="col">{{ 'accounts.detail.fields.balance' | translate }}</th>
+            <th scope="col">{{ 'common.ownerId' | translate }}</th>
+            <th scope="col">{{ 'common.actions' | translate }}</th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (account of accounts.value(); track account.id) {
+            <tr>
+              <td>{{ account.accountNumber }}</td>
+              <td>
+                <span [class]="'badge badge--' + account.type">{{
+                  'accounts.detail.type.' + account.type | translate
+                }}</span>
+              </td>
+              <td class="balance">
+                {{ account.balance | number: '1.2-2' }} {{ account.currency }}
+              </td>
+              <td>{{ account.ownerId }}</td>
+              <td>
+                <a
+                  [routerLink]="[account.id]"
+                  [attr.aria-label]="
+                    'accounts.list.viewAccount' | translate: { number: account.accountNumber }
+                  "
+                  >{{ 'common.view' | translate }} <span aria-hidden="true">→</span></a
+                >
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   }
 </div>

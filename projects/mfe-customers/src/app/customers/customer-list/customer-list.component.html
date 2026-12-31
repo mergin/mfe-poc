@@ -1,36 +1,74 @@
 <div class="mfe-container">
   <h1 class="margin-top-md margin-bottom-md">{{ 'customers.list.title' | translate }}</h1>
 
-  @if (customers.isLoading()) {
-    <p class="state-msg">{{ 'customers.list.loading' | translate }}</p>
-  } @else if (customers.error()) {
-    <p class="state-msg error">{{ 'customers.list.error' | translate }}</p>
-  } @else {
-    <table>
-      <thead>
-        <tr>
-          <th>{{ 'customers.detail.fields.name' | translate }}</th>
-          <th>{{ 'customers.detail.fields.email' | translate }}</th>
-          <th>{{ 'customers.detail.fields.status' | translate }}</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (customer of customers.value(); track customer.id) {
+  <div
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    @if (customers.isLoading()) {
+      <p class="state-msg">{{ 'customers.list.loading' | translate }}</p>
+    }
+  </div>
+  <div
+    role="alert"
+    aria-atomic="true"
+  >
+    @if (customers.error()) {
+      <p class="state-msg error">{{ 'customers.list.error' | translate }}</p>
+    }
+  </div>
+  @if (!customers.isLoading() && !customers.error()) {
+    <p
+      class="table-scroll-hint"
+      id="customer-table-hint"
+    >
+      {{ 'common.scrollTable' | translate }}
+    </p>
+    <div
+      class="table-scroll"
+      role="region"
+      aria-labelledby="customer-table-caption"
+      aria-describedby="customer-table-hint"
+      tabindex="0"
+    >
+      <table>
+        <caption id="customer-table-caption">
+          {{
+            'customers.list.caption' | translate
+          }}
+        </caption>
+        <thead>
           <tr>
-            <td>{{ customer.name }}</td>
-            <td>{{ customer.email }}</td>
-            <td>
-              <span [class]="'badge badge--' + customer.status">
-                {{ 'customers.detail.status.' + customer.status | translate }}
-              </span>
-            </td>
-            <td>
-              <a [routerLink]="[customer.id]">View →</a>
-            </td>
+            <th scope="col">{{ 'customers.detail.fields.name' | translate }}</th>
+            <th scope="col">{{ 'customers.detail.fields.email' | translate }}</th>
+            <th scope="col">{{ 'customers.detail.fields.status' | translate }}</th>
+            <th scope="col">{{ 'common.actions' | translate }}</th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (customer of customers.value(); track customer.id) {
+            <tr>
+              <td>{{ customer.name }}</td>
+              <td>{{ customer.email }}</td>
+              <td>
+                <span [class]="'badge badge--' + customer.status">
+                  {{ 'customers.detail.status.' + customer.status | translate }}
+                </span>
+              </td>
+              <td>
+                <a
+                  [routerLink]="[customer.id]"
+                  [attr.aria-label]="
+                    'customers.list.viewCustomer' | translate: { name: customer.name }
+                  "
+                  >{{ 'common.view' | translate }} <span aria-hidden="true">→</span></a
+                >
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   }
 </div>

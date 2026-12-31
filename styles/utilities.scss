@@ -83,6 +83,32 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+
+  &:focus-visible {
+    outline: 3px solid var(--color-shell-primary);
+    outline-offset: 3px;
+  }
+
+  caption {
+    text-align: left;
+    font-weight: 600;
+    padding-bottom: var(--spacing-sm);
+  }
+}
+
+.table-scroll-hint {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .table-scroll-hint {
+    display: block;
+  }
+}
+
 // ============================================================================
 // Media Query Mixins
 // ============================================================================

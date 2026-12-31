@@ -5,7 +5,8 @@ import {
 } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideHttpClient, withFetch } from '@angular/common/http';
-import { provideChildTranslateService } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { API_BASE_URL } from './core/api.config';
 
 import { routes } from './app.routes';
@@ -21,6 +22,7 @@ export const appConfig: ApplicationConfig = {
     // providers are processed.  The value matches the shell's configuration.
     { provide: API_BASE_URL, useValue: 'https://api-gateway.example.com/v1' },
     // This configuration is used only when the remote runs standalone.
-    provideChildTranslateService(),
+    provideTranslateService({ lang: 'en', fallbackLang: 'en' }),
+    provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json' }),
   ],
 };

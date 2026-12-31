@@ -1,21 +1,38 @@
 <div class="mfe-container">
+  <h1 class="margin-top-md margin-bottom-md">
+    @if (account.hasValue()) {
+      {{ 'accounts.detail.fields.accountNumber' | translate }} {{ account.value()!.accountNumber }}
+    } @else {
+      {{ 'accounts.detail.title' | translate }}
+    }
+  </h1>
   <a
     routerLink=".."
     class="back-link"
     >← {{ 'accounts.list.title' | translate }}</a
   >
 
-  @if (account.isLoading()) {
-    <p class="state-msg">{{ 'accounts.detail.loading' | translate }}</p>
-  } @else if (account.error()) {
-    <p class="state-msg error">{{ 'accounts.detail.error' | translate }}</p>
-  } @else {
+  <div
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    @if (account.isLoading()) {
+      <p class="state-msg">{{ 'accounts.detail.loading' | translate }}</p>
+    }
+  </div>
+  <div
+    role="alert"
+    aria-atomic="true"
+  >
+    @if (account.error()) {
+      <p class="state-msg error">{{ 'accounts.detail.error' | translate }}</p>
+    }
+  </div>
+  @if (account.hasValue()) {
     @let a = account.value()!;
-    <h1 class="margin-top-md margin-bottom-md">
-      {{ 'accounts.detail.fields.accountNumber' | translate }} {{ a.accountNumber }}
-    </h1>
     <dl class="detail-grid">
-      <dt>ID</dt>
+      <dt>{{ 'common.id' | translate }}</dt>
       <dd>{{ a.id }}</dd>
       <dt>{{ 'accounts.detail.fields.type' | translate }}</dt>
       <dd>
@@ -25,7 +42,7 @@
       </dd>
       <dt>{{ 'accounts.detail.fields.balance' | translate }}</dt>
       <dd class="balance">{{ a.balance | number: '1.2-2' }} {{ a.currency }}</dd>
-      <dt>Owner ID</dt>
+      <dt>{{ 'common.ownerId' | translate }}</dt>
       <dd>{{ a.ownerId }}</dd>
     </dl>
   }

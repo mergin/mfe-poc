@@ -48,6 +48,8 @@ describe('CustomerDetailComponent', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.state-msg')?.textContent).toContain('customers.detail.loading');
+    expect(el.querySelector('[role="status"]')?.textContent).toContain('customers.detail.loading');
+    expect(el.querySelector('h1')?.textContent).toContain('customers.detail.title');
     expect(customersService.get).toHaveBeenCalled();
   });
 
@@ -107,6 +109,12 @@ describe('CustomerDetailComponent', () => {
 
     expect((fixture.nativeElement as HTMLElement).querySelector('.error')?.textContent).toContain(
       'customers.detail.error',
+    );
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent,
+    ).toContain('customers.detail.error');
+    expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toContain(
+      'customers.detail.title',
     );
   });
 

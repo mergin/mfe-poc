@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideZonelessChangeDetection } from '@angular/core';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
 import { AccountListComponent } from './account-list.component';
@@ -21,6 +21,12 @@ async function setup() {
     ],
   }).compileComponents();
 
+  const translate = TestBed.inject(TranslateService);
+  translate.setTranslation('en', {
+    common: { view: 'View' },
+    accounts: { list: { viewAccount: 'View account {{number}}' } },
+  });
+  translate.use('en');
   const fixture = TestBed.createComponent(AccountListComponent);
   const accountsService = TestBed.inject(AccountsService) as unknown as AccountsServiceSpy;
   return { fixture, accountsService };
@@ -49,6 +55,7 @@ describe('AccountListComponent', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.state-msg')?.textContent).toContain('accounts.list.loading');
+    expect(el.querySelector('[role="status"]')?.textContent).toContain('accounts.list.loading');
     expect(accountsService.getAll).toHaveBeenCalled();
   });
 
@@ -65,6 +72,10 @@ describe('AccountListComponent', () => {
     // ASSERT
     const rows = (fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr');
     expect(rows.length).toBe(accountsDb.length);
+    const table = (fixture.nativeElement as HTMLElement).querySelector('table');
+    expect(table?.querySelector('caption')?.textContent).toContain('accounts.list.caption');
+    expect(table?.querySelectorAll('th[scope="col"]')).toHaveLength(5);
+    expect(table?.closest('[role="region"]')?.getAttribute('tabindex')).toBe('0');
   });
 
   it('should display account number and owner ID', async () => {
@@ -131,7 +142,12 @@ describe('AccountListComponent', () => {
     // ASSERT
     const links = (fixture.nativeElement as HTMLElement).querySelectorAll('tbody a');
     expect(links.length).toBe(accountsDb.length);
-    links.forEach(link => expect(link.textContent).toContain('View'));
+    links.forEach((link, index) => {
+      expect(link.textContent).toContain('View');
+      expect(link.getAttribute('aria-label')).toBe(
+        `View account ${accountsDb[index].accountNumber}`,
+      );
+    });
   });
 
   it('should show error state when the API returns an error', async () => {
@@ -148,5 +164,8 @@ describe('AccountListComponent', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('.error')?.textContent).toContain(
       'accounts.list.error',
     );
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent,
+    ).toContain('accounts.list.error');
   });
 });

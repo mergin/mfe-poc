@@ -58,6 +58,8 @@ test('navigates from the shell to a remote using only the keyboard', async ({ pa
   await expect(page.getByRole('heading', { name: 'Accounts' })).toBeFocused();
   await expect(page.locator('tbody tr').first()).toBeVisible();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('region', { name: 'Account list' })).toBeFocused();
+  await page.keyboard.press('Tab');
   const firstView = page.locator('tbody tr').first().getByRole('link', { name: /View/ });
   await expect(firstView).toBeFocused();
   await expect(firstView).toHaveCSS('outline-style', 'solid');
@@ -80,6 +82,13 @@ for (const feature of [
     await page.keyboard.press('Enter');
     await expect(page.locator('#main-content')).toBeFocused();
 
+    await page.keyboard.press('Tab');
+    await expect(
+      page.getByRole('region', {
+        name: feature.path === 'customers' ? 'Customer list' : 'Account list',
+      }),
+    ).toBeFocused();
+
     const count = await links.count();
     for (let index = 0; index < count; index++) {
       await page.keyboard.press('Tab');
@@ -92,8 +101,9 @@ for (const feature of [
 
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(new RegExp(`/${feature.path}/${feature.id}$`));
-    await expect(page.locator('#main-content')).toBeFocused();
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
     await expect(page.getByRole('heading', { name: new RegExp(feature.record) })).toBeVisible();
+    await expect(page.getByRole('heading', { name: new RegExp(feature.record) })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.locator('.back-link')).toBeFocused();
     await page.keyboard.press('Enter');
@@ -129,7 +139,7 @@ for (const feature of [
     await page.waitForFunction(() => Reflect.get(window, 'detailRequestWaiting') === true);
 
     await expect(page.locator('#main-content .state-msg')).toContainText('Loading');
-    await expect(page.locator('#main-content')).toBeFocused();
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
     await expect(page).toHaveTitle(`${feature.title} | Microfrontend POC`);
     const sectionLink = page.getByRole('navigation').getByRole('link', { name: feature.label });
     await expect(sectionLink).not.toHaveAttribute('aria-current', 'page');
@@ -171,3 +181,40 @@ test('reflows the shell header at a 320px viewport', async ({ page }) => {
   );
   expect(hasPageOverflow).toBe(false);
 });
+
+for (const feature of [
+  { path: 'customers', caption: 'Customer list' },
+  { path: 'accounts', caption: 'Account list' },
+]) {
+  test(`allows keyboard scrolling of the ${feature.path} table at 320px`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(`/${feature.path}`);
+    const region = page.getByRole('region', { name: feature.caption });
+    await expect(region).toBeVisible();
+    await expect(page.getByText('Scroll horizontally to see the full table.')).toBeVisible();
+    expect(await region.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
+
+    await region.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => region.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  });
+}
+
+for (const feature of [
+  {
+    url: 'http://localhost:4201/customers',
+    heading: 'Customers',
+    link: 'View customer Alice Martínez',
+  },
+  {
+    url: 'http://localhost:4202/accounts',
+    heading: 'Accounts',
+    link: 'View account ES12-0049-0001',
+  },
+]) {
+  test(`loads translated labels when ${feature.heading} runs standalone`, async ({ page }) => {
+    await page.goto(feature.url);
+    await expect(page.getByRole('heading', { name: feature.heading })).toBeVisible();
+    await expect(page.getByRole('link', { name: feature.link })).toBeVisible();
+  });
+}

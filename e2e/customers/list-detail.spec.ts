@@ -10,6 +10,8 @@ test('renders customer list, opens detail, and navigates back', async ({ page })
   await expect(page.getByRole('heading', { name: 'Customers' })).toBeVisible();
   await expect(page.locator('tbody tr')).toHaveCount(5);
   await expect(page.locator('tbody tr').first()).toContainText('Alice Martínez');
+  await expect(page.getByRole('table', { name: 'Customer list' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'View customer Alice Martínez' })).toBeVisible();
 
   await page.locator('tbody tr').first().getByRole('link', { name: /View/ }).click();
 

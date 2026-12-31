@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideZonelessChangeDetection } from '@angular/core';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
 import { CustomerListComponent } from './customer-list.component';
@@ -21,6 +21,12 @@ async function setup() {
     ],
   }).compileComponents();
 
+  const translate = TestBed.inject(TranslateService);
+  translate.setTranslation('en', {
+    common: { view: 'View' },
+    customers: { list: { viewCustomer: 'View customer {{name}}' } },
+  });
+  translate.use('en');
   const fixture = TestBed.createComponent(CustomerListComponent);
   const customersService = TestBed.inject(CustomersService) as unknown as CustomersServiceSpy;
   return { fixture, customersService };
@@ -49,6 +55,7 @@ describe('CustomerListComponent', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.state-msg')?.textContent).toContain('customers.list.loading');
+    expect(el.querySelector('[role="status"]')?.textContent).toContain('customers.list.loading');
     expect(customersService.getAll).toHaveBeenCalled();
   });
 
@@ -65,6 +72,10 @@ describe('CustomerListComponent', () => {
     // ASSERT
     const rows = (fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr');
     expect(rows.length).toBe(customersDb.length);
+    const table = (fixture.nativeElement as HTMLElement).querySelector('table');
+    expect(table?.querySelector('caption')?.textContent).toContain('customers.list.caption');
+    expect(table?.querySelectorAll('th[scope="col"]')).toHaveLength(4);
+    expect(table?.closest('[role="region"]')?.getAttribute('tabindex')).toBe('0');
   });
 
   it('should display customer name and email in each row', async () => {
@@ -114,7 +125,10 @@ describe('CustomerListComponent', () => {
     // ASSERT
     const links = (fixture.nativeElement as HTMLElement).querySelectorAll('tbody a');
     expect(links.length).toBe(customersDb.length);
-    links.forEach(link => expect(link.textContent).toContain('View'));
+    links.forEach((link, index) => {
+      expect(link.textContent).toContain('View');
+      expect(link.getAttribute('aria-label')).toBe(`View customer ${customersDb[index].name}`);
+    });
   });
 
   it('should show error state when the API returns an error', async () => {
@@ -130,5 +144,6 @@ describe('CustomerListComponent', () => {
     // ASSERT
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.error')?.textContent).toContain('customers.list.error');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('customers.list.error');
   });
 });

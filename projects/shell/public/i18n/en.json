@@ -1,11 +1,22 @@
 {
   "nav": {
     "customers": "Customers",
-    "accounts": "Accounts"
+    "accounts": "Accounts",
+    "main": "Main navigation",
+    "skipToMain": "Skip to main content"
+  },
+  "common": {
+    "actions": "Actions",
+    "id": "ID",
+    "ownerId": "Owner ID",
+    "view": "View",
+    "scrollTable": "Scroll horizontally to see the full table."
   },
   "customers": {
     "list": {
       "title": "Customers",
+      "caption": "Customer list",
+      "viewCustomer": "View customer {{name}}",
       "loading": "Loading customers…",
       "error": "Failed to load customers."
     },
@@ -27,6 +38,8 @@
   "accounts": {
     "list": {
       "title": "Accounts",
+      "caption": "Account list",
+      "viewAccount": "View account {{number}}",
       "loading": "Loading accounts…",
       "error": "Failed to load accounts."
     },
