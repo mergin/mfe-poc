@@ -10,7 +10,7 @@ export const CUSTOMERS_ROUTES: Routes = [
     children: [
       {
         path: '',
-        title: 'Customers',
+        title: 'documentTitles.customers',
         loadComponent: () =>
           import('./customers/customer-list/customer-list.component').then(
             m => m.CustomerListComponent,
@@ -18,7 +18,7 @@ export const CUSTOMERS_ROUTES: Routes = [
       },
       {
         path: ':id',
-        title: 'Customer Detail',
+        title: 'documentTitles.customerDetail',
         loadComponent: () =>
           import('./customers/customer-detail/customer-detail.component').then(
             m => m.CustomerDetailComponent,

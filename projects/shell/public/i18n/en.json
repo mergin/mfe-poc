@@ -12,6 +12,13 @@
     "view": "View",
     "scrollTable": "Scroll horizontally to see the full table."
   },
+  "documentTitles": {
+    "app": "Microfrontend POC",
+    "customers": "Customers | Microfrontend POC",
+    "customerDetail": "Customer Detail | Microfrontend POC",
+    "accounts": "Accounts | Microfrontend POC",
+    "accountDetail": "Account Detail | Microfrontend POC"
+  },
   "customers": {
     "list": {
       "title": "Customers",

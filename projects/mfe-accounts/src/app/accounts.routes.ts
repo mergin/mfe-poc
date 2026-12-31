@@ -10,7 +10,7 @@ export const ACCOUNTS_ROUTES: Routes = [
     children: [
       {
         path: '',
-        title: 'Accounts',
+        title: 'documentTitles.accounts',
         loadComponent: () =>
           import('./accounts/account-list/account-list.component').then(
             m => m.AccountListComponent,
@@ -18,7 +18,7 @@ export const ACCOUNTS_ROUTES: Routes = [
       },
       {
         path: ':id',
-        title: 'Account Detail',
+        title: 'documentTitles.accountDetail',
         loadComponent: () =>
           import('./accounts/account-detail/account-detail.component').then(
             m => m.AccountDetailComponent,

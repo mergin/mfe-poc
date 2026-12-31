@@ -21,9 +21,9 @@ describe('ACCOUNTS_ROUTES', () => {
     // ASSERT
     expect(children.length).toBe(2);
     expect(children[0].path).toBe('');
-    expect(children[0].title).toBe('Accounts');
+    expect(children[0].title).toBe('documentTitles.accounts');
     expect(children[1].path).toBe(':id');
-    expect(children[1].title).toBe('Account Detail');
+    expect(children[1].title).toBe('documentTitles.accountDetail');
   });
 
   it('should lazy-load components for both child routes', () => {

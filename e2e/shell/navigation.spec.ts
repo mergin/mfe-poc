@@ -205,16 +205,21 @@ for (const feature of [
     url: 'http://localhost:4201/customers',
     heading: 'Customers',
     link: 'View customer Alice Martínez',
+    detailTitle: 'Customer Detail | Microfrontend POC',
   },
   {
     url: 'http://localhost:4202/accounts',
     heading: 'Accounts',
     link: 'View account ES12-0049-0001',
+    detailTitle: 'Account Detail | Microfrontend POC',
   },
 ]) {
   test(`loads translated labels when ${feature.heading} runs standalone`, async ({ page }) => {
     await page.goto(feature.url);
     await expect(page.getByRole('heading', { name: feature.heading })).toBeVisible();
+    await expect(page).toHaveTitle(`${feature.heading} | Microfrontend POC`);
     await expect(page.getByRole('link', { name: feature.link })).toBeVisible();
+    await page.getByRole('link', { name: feature.link }).click();
+    await expect(page).toHaveTitle(feature.detailTitle);
   });
 }

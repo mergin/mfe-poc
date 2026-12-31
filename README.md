@@ -883,6 +883,12 @@ The shell provides `TranslateService` to the remote routes through Angular's DI 
 runs standalone, its own `app.config.ts` provides the translation service and HTTP loader instead;
 that configuration is not used when the shell loads the MFE's exposed routes.
 
+All three apps use the shared title strategy. Route `title` values are keys under
+`documentTitles` in the translation catalog; the strategy updates the browser title and document
+`lang` when the active language changes. The static HTML title and language are English fallbacks
+until the app starts. The application currently ships only an English catalog and no language
+switcher.
+
 Templates use the `TranslatePipe` to render keys:
 
 ```html
@@ -911,6 +917,13 @@ Each app loads them at runtime via HTTP.
 nav
   .customers           Navigation link label
   .accounts            Navigation link label
+
+documentTitles
+  .app                 Application fallback title
+  .customers           Customer list browser title
+  .customerDetail      Customer detail browser title
+  .accounts            Account list browser title
+  .accountDetail       Account detail browser title
 
 customers
   .list

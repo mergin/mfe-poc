@@ -11,7 +11,7 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth.interceptor';
-import { AppTitleStrategy } from './core/app-title.strategy';
+import { AppTitleStrategy } from '../../../../shared/app-title.strategy';
 
 export const appConfig: ApplicationConfig = {
   providers: [

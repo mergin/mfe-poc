@@ -1,7 +1,7 @@
 import { API_BASE_URL } from './core/api.config';
 import { appConfig } from './app.config';
 import { TitleStrategy } from '@angular/router';
-import { AppTitleStrategy } from './core/app-title.strategy';
+import { AppTitleStrategy } from '../../../../shared/app-title.strategy';
 
 describe('shell appConfig', () => {
   it('should define providers', () => {

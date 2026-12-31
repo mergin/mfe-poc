@@ -1,5 +1,7 @@
 import { API_BASE_URL } from './core/api.config';
 import { appConfig } from './app.config';
+import { TitleStrategy } from '@angular/router';
+import { AppTitleStrategy } from '../../../../shared/app-title.strategy';
 
 describe('mfe-accounts appConfig', () => {
   it('should define providers', () => {
@@ -15,5 +17,16 @@ describe('mfe-accounts appConfig', () => {
 
     // ASSERT
     expect(apiProvider?.useValue).toBe('https://api-gateway.example.com/v1');
+  });
+
+  it('provides the shared title strategy for standalone use', () => {
+    // ARRANGE
+    const providers = appConfig.providers as Array<{ provide?: unknown; useClass?: unknown }>;
+
+    // ACT
+    const provider = providers.find(item => item.provide === TitleStrategy);
+
+    // ASSERT
+    expect(provider?.useClass).toBe(AppTitleStrategy);
   });
 });
