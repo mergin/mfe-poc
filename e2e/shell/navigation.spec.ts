@@ -65,6 +65,43 @@ test('navigates from the shell to a remote using only the keyboard', async ({ pa
 });
 
 for (const feature of [
+  { path: 'customers', label: 'Customers', id: 'c-001', record: 'Alice Martínez' },
+  { path: 'accounts', label: 'Accounts', id: 'a-001', record: 'ES12-0049-0001' },
+]) {
+  test(`navigates the ${feature.path} list and detail using only the keyboard`, async ({
+    page,
+  }) => {
+    await page.goto(`/${feature.path}`);
+    const links = page.locator('tbody tr').getByRole('link', { name: /View/ });
+    await expect(links.first()).toBeVisible();
+
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#main-content')).toBeFocused();
+
+    const count = await links.count();
+    for (let index = 0; index < count; index++) {
+      await page.keyboard.press('Tab');
+      await expect(links.nth(index)).toBeFocused();
+    }
+    for (let index = count - 2; index >= 0; index--) {
+      await page.keyboard.press('Shift+Tab');
+      await expect(links.nth(index)).toBeFocused();
+    }
+
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`/${feature.path}/${feature.id}$`));
+    await expect(page.locator('#main-content')).toBeFocused();
+    await expect(page.getByRole('heading', { name: new RegExp(feature.record) })).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.back-link')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: feature.label })).toBeFocused();
+  });
+}
+
+for (const feature of [
   { path: 'customers', label: 'Customers', title: 'Customer Detail', record: 'Alice Martínez' },
   { path: 'accounts', label: 'Accounts', title: 'Account Detail', record: 'ES12-0049-0001' },
 ]) {

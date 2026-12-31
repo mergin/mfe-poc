@@ -50,7 +50,7 @@ An Angular **micro-frontend proof-of-concept** built with [Native Federation](ht
 | Concern            | Solution                                                                                                                                         |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Module federation  | `@angular-architects/native-federation` — ES import maps, no Webpack                                                                             |
-| Shared singletons  | `fromPackageJson({ singleton: true })` in each `federation.config.js`, with Angular secondary entry points retained                                |
+| Shared singletons  | `fromPackageJson({ singleton: true })` in each `federation.config.js`, with Angular secondary entry points retained                              |
 | HTTP client        | Provided **once** in the shell; automatically shared with all MFEs                                                                               |
 | Auth               | `authInterceptor` in the shell attaches `Authorization: Bearer <token>` to every request                                                         |
 | API base URL       | `API_BASE_URL` injection token provided in the shell as `https://api-gateway.example.com/v1`                                                     |
@@ -257,7 +257,7 @@ each project's `public/` folder, so you don't need to run `npx msw init` manuall
 npm run start:all
 ```
 
-Opens colour-coded output for all three processes. Then visit **http://localhost:4200**.
+Opens color-coded output for all three processes. Then visit **http://localhost:4200**.
 
 > The shell lazy-loads each remote on first navigation. Both remotes **must** be running for the shell to work.
 
@@ -621,6 +621,7 @@ npm run test:all:log
 All E2E specs live under the top-level `e2e/` folder and are grouped by domain:
 
 - `e2e/shell/navigation.spec.ts` — shell navigation between remotes
+- `e2e/shell/accessibility.spec.ts` — axe scans for the four loaded list and detail routes
 - `e2e/customers/list-detail.spec.ts` — customers list, detail, and back navigation
 - `e2e/accounts/list-detail.spec.ts` — accounts list, detail, and back navigation
 
@@ -629,6 +630,11 @@ Playwright uses `playwright.config.ts` with:
 - `baseURL: http://localhost:4200`
 - separate `webServer` entries that wait for both remote entries and the shell
 - reporters: HTML + JUnit (`test-results/e2e-junit.xml`)
+
+The axe scans run with `npm run test:e2e` (and therefore `npm run test:ci`), or on their own with
+`npx playwright test e2e/shell/accessibility.spec.ts`. Serious and critical violations fail the
+test; lower-impact findings are logged. Full results, including items needing manual review, are
+attached to the Playwright HTML report. Automated scans do not replace manual accessibility tests.
 
 ### What is tested
 
