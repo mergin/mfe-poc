@@ -799,7 +799,9 @@ On failures, it also uploads `playwright-report` and `playwright-test-results` a
 
 ### How it works
 
-MSW uses a **Service Worker** registered in each app's `public/` folder to intercept `fetch` requests at the network level. The worker is started automatically at bootstrap **only on `localhost`** — it is a no-op in production builds.
+MSW uses a **Service Worker** registered in each app's `public/` folder to intercept `fetch`
+requests. It starts automatically on loopback hosts, including when a production build is served
+locally.
 
 ```
 Bootstrap (localhost only)
@@ -844,6 +846,13 @@ The customer and account services check required response fields, field types, e
 finite account balances before exposing data to components. Invalid responses surface the existing
 localized error state without displaying the response body. Empty lists are accepted. These checks
 are not a complete OpenAPI validation; for example, they do not validate email syntax.
+
+The Playwright `api-contract` tests check actual browser mock list, detail, and not-found responses
+against the corresponding schemas in `openapi.yaml`. They also check that the list schemas accept
+empty arrays and reject representative malformed data. Run them with
+`npx playwright test api-contract`; they also run as part of `npm run test:e2e`. These tests use
+the current contract's JSON Schema-compatible subset, not a complete OpenAPI validator, and the
+mock API does not enforce authorization.
 
 ### Activating the mocks
 
