@@ -5,7 +5,7 @@ import {
 } from '@angular/core';
 import { API_BASE_URL } from './core/api.config';
 import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angular/router';
-import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
@@ -21,7 +21,7 @@ export const appConfig: ApplicationConfig = {
     { provide: TitleStrategy, useClass: AppTitleStrategy },
     // HttpClient is provided here once and shared as a singleton with all MFEs.
     // The authInterceptor runs for every request made by any MFE.
-    provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([authInterceptor])),
     // API base URL is common to all microfrontends; provide it at the shell level so
     // services injected before a child route loads still have the token available.
     { provide: API_BASE_URL, useValue: 'https://api-gateway.example.com/v1' },
