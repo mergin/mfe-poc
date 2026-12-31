@@ -4,19 +4,21 @@ import {
   provideZonelessChangeDetection,
 } from '@angular/core';
 import { API_BASE_URL } from './core/api.config';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth.interceptor';
+import { AppTitleStrategy } from './core/app-title.strategy';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
     provideRouter(routes, withComponentInputBinding()),
+    { provide: TitleStrategy, useClass: AppTitleStrategy },
     // HttpClient is provided here once and shared as a singleton with all MFEs.
     // The authInterceptor runs for every request made by any MFE.
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),

@@ -1,5 +1,7 @@
 import { API_BASE_URL } from './core/api.config';
 import { appConfig } from './app.config';
+import { TitleStrategy } from '@angular/router';
+import { AppTitleStrategy } from './core/app-title.strategy';
 
 describe('shell appConfig', () => {
   it('should define providers', () => {
@@ -15,5 +17,16 @@ describe('shell appConfig', () => {
 
     // ASSERT
     expect(apiProvider?.useValue).toBe('https://api-gateway.example.com/v1');
+  });
+
+  it('should provide the accessible app title strategy', () => {
+    // ARRANGE
+    const providers = appConfig.providers as Array<{ provide?: unknown; useClass?: unknown }>;
+
+    // ACT
+    const titleProvider = providers.find(provider => provider?.provide === TitleStrategy);
+
+    // ASSERT
+    expect(titleProvider?.useClass).toBe(AppTitleStrategy);
   });
 });

@@ -65,4 +65,20 @@ describe('App (shell)', () => {
     expect(main).toBeTruthy();
     expect(main?.querySelector('router-outlet')).toBeTruthy();
   });
+
+  it('should render a skip link and target the main landmark', async () => {
+    // ARRANGE
+    const fixture = TestBed.createComponent(App);
+
+    // ACT
+    await fixture.whenStable();
+
+    // ASSERT
+    const el = fixture.nativeElement as HTMLElement;
+    const skipLink = el.querySelector<HTMLAnchorElement>('a.skip-link');
+    const main = el.querySelector<HTMLElement>('main#main-content');
+    expect(skipLink?.textContent?.trim()).toBe('Skip to main content');
+    expect(skipLink?.getAttribute('href')).toBe('#main-content');
+    expect(main?.getAttribute('tabindex')).toBe('-1');
+  });
 });

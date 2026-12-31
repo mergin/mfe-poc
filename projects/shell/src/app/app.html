@@ -1,3 +1,10 @@
+<a
+  class="skip-link"
+  href="#main-content"
+>
+  Skip to main content
+</a>
+
 <header class="shell-header">
   <span class="shell-brand">Microfrontend POC</span>
   <nav
@@ -7,18 +14,26 @@
     <a
       routerLink="/customers"
       routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
       [attr.aria-label]="'nav.customers' | translate"
       >{{ 'nav.customers' | translate }}</a
     >
     <a
       routerLink="/accounts"
       routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
       [attr.aria-label]="'nav.accounts' | translate"
       >{{ 'nav.accounts' | translate }}</a
     >
   </nav>
 </header>
 
-<main class="shell-main">
+<main
+  id="main-content"
+  class="shell-main"
+  tabindex="-1"
+>
   <router-outlet />
 </main>
