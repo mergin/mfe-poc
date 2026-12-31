@@ -1,6 +1,1 @@
-export interface Customer {
-  id: string;
-  name: string;
-  email: string;
-  status: 'active' | 'inactive';
-}
+export type { Customer } from '@shared/models';

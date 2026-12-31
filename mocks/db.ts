@@ -1,22 +1,6 @@
-// Shared mock data for both MFEs.
-// Types are inlined here (not imported from MFE source) to avoid
-// cross-project TypeScript compilation boundaries.
+import type { Account, Customer } from '@shared/models';
 
-export interface Customer {
-  id: string;
-  name: string;
-  email: string;
-  status: 'active' | 'inactive';
-}
-
-export interface Account {
-  id: string;
-  accountNumber: string;
-  type: 'checking' | 'savings' | 'credit';
-  balance: number;
-  currency: string;
-  ownerId: string;
-}
+export type { Account, Customer } from '@shared/models';
 
 export const customersDb: Customer[] = [
   { id: 'c-001', name: 'Alice Martínez', email: 'alice@example.com',  status: 'active'   },

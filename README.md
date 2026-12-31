@@ -827,7 +827,10 @@ The shell aggregates **both** handler sets so a single worker intercepts every A
 | `customersDb` | 5 customers | `id`, `name`, `email`, `status` (`active`\|`inactive`)                                            |
 | `accountsDb`  | 6 accounts  | `id`, `accountNumber`, `type` (`checking`\|`savings`\|`credit`), `balance`, `currency`, `ownerId` |
 
-Types are defined inline in `db.ts` (not imported from MFE source) to avoid cross-project TypeScript compilation boundaries.
+Customer and account types are generated from `openapi.yaml` and shared through `@shared/models`.
+After changing the specification, run `npm run generate:api-types` and commit the generated files.
+`npm run check:api-types` detects stale output; CI also runs that check and its regression test.
+The response guards are maintained separately and must be reviewed when the schema changes.
 
 ### Handlers (`mocks/handlers/`)
 

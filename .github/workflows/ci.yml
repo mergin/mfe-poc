@@ -30,7 +30,7 @@ jobs:
       - name: Install Playwright browsers and system dependencies
         run: npm run test:e2e:install -- --with-deps
 
-      - name: Run unit + e2e tests
+      - name: Check API types and run unit + e2e tests
         run: npm run test:ci
 
       - name: Upload Playwright JUnit report
