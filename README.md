@@ -371,6 +371,10 @@ The hook is installed automatically via the `prepare` script when running `npm i
 
 Shared SCSS utilities reside in the top‑level `styles/` directory, which is automatically imported in every project's `src/styles.scss`.
 
+The shared stylesheet bundles Roboto Variable locally for the shell and both standalone remotes.
+Account balances use Roboto's tabular digits. Browsers may fall back for unsupported characters or
+while the font is loading.
+
 ### Sass Import Syntax
 
 Use modern `@use` syntax instead of deprecated `@import`:
@@ -623,6 +627,7 @@ All E2E specs live under the top-level `e2e/` folder and are grouped by domain:
 - `e2e/shell/navigation.spec.ts` — shell navigation between remotes
 - `e2e/shell/accessibility.spec.ts` — axe scans of shell-hosted and standalone route states
 - `e2e/shell/preferences.spec.ts` — text spacing, focus preferences, and navigation target sizes
+- `e2e/shell/typography.spec.ts` — local Roboto loading and text styling across applications
 - `e2e/customers/list-detail.spec.ts` — customers list, detail, and back navigation
 - `e2e/accounts/list-detail.spec.ts` — accounts list, detail, and back navigation
 

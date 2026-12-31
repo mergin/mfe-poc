@@ -31,7 +31,7 @@ dt {
   color: var(--color-gray-600);
 }
 .balance {
-  font-family: monospace;
+  font-variant-numeric: tabular-nums;
 }
 .badge {
   padding: var(--badge-padding);
