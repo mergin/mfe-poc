@@ -41,13 +41,19 @@ it('detects an OpenAPI change and accepts regenerated types', async () => {
     // ACT
     const schemaPath = join(fixture, 'openapi.yaml');
     const schema = await readFile(schemaPath, 'utf8');
-    const changed = schema.replace('enum: [active, inactive]', 'enum: [active, inactive, pending]');
+    const changed = schema
+      .replace('enum: [active, inactive]', 'enum: [active, inactive, pending]')
+      .replace('additionalProperties: true', 'additionalProperties: false');
     expect(changed).not.toBe(schema);
     await writeFile(schemaPath, changed);
     const stale = run(true);
     const regenerated = run(false);
     const fresh = run(true);
     const types = await readFile(typesPath, 'utf8');
+    const validators = await readFile(
+      join(fixture, 'shared', 'models', 'generated', 'zod.gen.ts'),
+      'utf8',
+    );
 
     // ASSERT
     expect(stale.status).not.toBe(0);
@@ -55,6 +61,9 @@ it('detects an OpenAPI change and accepts regenerated types', async () => {
     expect(regenerated.status, regenerated.stderr).toBe(0);
     expect(fresh.status, fresh.stderr).toBe(0);
     expect(types).toContain("'pending'");
+    expect(validators).toContain("z.enum(['active', 'inactive', 'pending'])");
+    expect(validators).toContain('export const zCustomer = z.strictObject');
+    expect(validators).toContain('export const zAccount = z.looseObject');
   } finally {
     await rm(fixture, { recursive: true, force: true });
   }

@@ -827,10 +827,10 @@ The shell aggregates **both** handler sets so a single worker intercepts every A
 | `customersDb` | 5 customers | `id`, `name`, `email`, `status` (`active`\|`inactive`)                                            |
 | `accountsDb`  | 6 accounts  | `id`, `accountNumber`, `type` (`checking`\|`savings`\|`credit`), `balance`, `currency`, `ownerId` |
 
-Customer and account types are generated from `openapi.yaml` and shared through `@shared/models`.
-After changing the specification, run `npm run generate:api-types` and commit the generated files.
-`npm run check:api-types` detects stale output; CI also runs that check and its regression test.
-The response guards are maintained separately and must be reviewed when the schema changes.
+Customer and account types and Zod response validators are generated from `openapi.yaml` and shared
+through `@shared/models`. After changing the specification, run `npm run generate:api-types` and
+commit the generated files. `npm run check:api-types` detects stale output; CI also runs that check
+and its regression test. Review generator support and validation behavior when changing the schema.
 
 ### Handlers (`mocks/handlers/`)
 
@@ -845,10 +845,11 @@ All handlers simulate realistic network latency via MSW's `delay()` helper.
 
 The base URL matches the `API_BASE_URL` token value: `https://api-gateway.example.com/v1`.
 
-The customer and account services check required response fields, field types, enum values, and
-finite account balances before exposing data to components. Invalid responses surface the existing
-localized error state without displaying the response body. Empty lists are accepted. These checks
-are not a complete OpenAPI validation; for example, they do not validate email syntax.
+The customer and account services validate successful list and detail responses using the generated
+schemas before exposing data to components. These check required fields, types, enum values, email
+syntax, and finite account balances. Extra properties are preserved and empty lists are accepted.
+Invalid responses surface the existing localized error state without displaying the response body.
+These checks do not establish complete OpenAPI validation or validate error responses.
 
 The Playwright `api-contract` tests check actual browser mock list, detail, and not-found responses
 against the corresponding schemas in `openapi.yaml`. They also check that the list schemas accept

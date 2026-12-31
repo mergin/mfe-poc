@@ -85,12 +85,27 @@ describe('CustomersService', () => {
       expect(next).toHaveBeenCalledWith([]);
     });
 
+    it('preserves additional fields in customer responses', async () => {
+      // ARRANGE
+      const { service, controller } = await setup();
+      const next = vi.fn();
+      const customers = [{ ...customersDb[0], additionalField: 'kept' }];
+
+      // ACT
+      service.getAll().subscribe(next);
+      controller.expectOne('https://api-gateway.example.com/v1/customers').flush(customers);
+
+      // ASSERT
+      expect(next).toHaveBeenCalledWith(customers);
+    });
+
     it.each([
       { description: 'non-array response', body: { customers: [] } },
       { description: 'null item', body: [null] },
       { description: 'missing name', body: [{ ...customersDb[0], name: undefined }] },
       { description: 'invalid status', body: [{ ...customersDb[0], status: 'pending' }] },
       { description: 'invalid email type', body: [{ ...customersDb[0], email: 123 }] },
+      { description: 'invalid email format', body: [{ ...customersDb[0], email: 'not-an-email' }] },
       { description: 'partially valid list', body: [customersDb[0], { id: 'invalid' }] },
     ])('rejects a $description', async ({ body }) => {
       // ARRANGE
@@ -171,6 +186,22 @@ describe('CustomersService', () => {
       expect(next).not.toHaveBeenCalled();
       expect(error).toHaveBeenCalledOnce();
       expect(error.mock.calls[0][0]).toEqual(new Error('Invalid customer response.'));
+    });
+
+    it('preserves additional fields in customer detail responses', async () => {
+      // ARRANGE
+      const { service, controller } = await setup();
+      const next = vi.fn();
+      const customer = { ...customersDb[0], additionalField: 'kept' };
+
+      // ACT
+      service.get(customer.id).subscribe(next);
+      controller
+        .expectOne(`https://api-gateway.example.com/v1/customers/${customer.id}`)
+        .flush(customer);
+
+      // ASSERT
+      expect(next).toHaveBeenCalledWith(customer);
     });
   });
 });

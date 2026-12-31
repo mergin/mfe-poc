@@ -18,7 +18,26 @@ try {
   await createClient({
     input: join(root, 'openapi.yaml'),
     output: { path: temporary, clean: false },
-    plugins: ['@hey-api/typescript'],
+    plugins: [
+      '@hey-api/typescript',
+      {
+        name: 'zod',
+        requests: false,
+        $resolvers: {
+          object(ctx) {
+            const { $, schema, symbols } = ctx;
+            const additionalType = schema.additionalProperties?.type;
+            if (additionalType === undefined || additionalType === 'unknown') {
+              const shape = ctx.nodes.shape(ctx);
+              ctx.nodes.base = () => $(symbols.z).attr('looseObject').call(shape);
+            } else if (additionalType === 'never') {
+              const shape = ctx.nodes.shape(ctx);
+              ctx.nodes.base = () => $(symbols.z).attr('strictObject').call(shape);
+            }
+          },
+        },
+      },
+    ],
   });
 
   const entries = await readdir(temporary, { withFileTypes: true });

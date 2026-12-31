@@ -13,6 +13,7 @@ export type Customer = {
   name: string;
   email: string;
   status: 'active' | 'inactive';
+  [key: string]: unknown;
 };
 
 export type Account = {
@@ -25,6 +26,7 @@ export type Account = {
    * ID of the customer that owns the account
    */
   ownerId: string;
+  [key: string]: unknown;
 };
 
 export type GetCustomersData = {

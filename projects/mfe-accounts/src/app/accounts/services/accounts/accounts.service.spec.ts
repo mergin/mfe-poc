@@ -85,6 +85,20 @@ describe('AccountsService', () => {
       expect(next).toHaveBeenCalledWith([]);
     });
 
+    it('preserves additional fields in account responses', async () => {
+      // ARRANGE
+      const { service, controller } = await setup();
+      const next = vi.fn();
+      const accounts = [{ ...accountsDb[0], additionalField: 'kept' }];
+
+      // ACT
+      service.getAll().subscribe(next);
+      controller.expectOne('https://api-gateway.example.com/v1/accounts').flush(accounts);
+
+      // ASSERT
+      expect(next).toHaveBeenCalledWith(accounts);
+    });
+
     it.each([
       { description: 'non-array response', body: { accounts: [] } },
       { description: 'null item', body: [null] },
@@ -173,6 +187,22 @@ describe('AccountsService', () => {
       expect(next).not.toHaveBeenCalled();
       expect(error).toHaveBeenCalledOnce();
       expect(error.mock.calls[0][0]).toEqual(new Error('Invalid account response.'));
+    });
+
+    it('preserves additional fields in account detail responses', async () => {
+      // ARRANGE
+      const { service, controller } = await setup();
+      const next = vi.fn();
+      const account = { ...accountsDb[0], additionalField: 'kept' };
+
+      // ACT
+      service.get(account.id).subscribe(next);
+      controller
+        .expectOne(`https://api-gateway.example.com/v1/accounts/${account.id}`)
+        .flush(account);
+
+      // ASSERT
+      expect(next).toHaveBeenCalledWith(account);
     });
   });
 });
