@@ -19,7 +19,7 @@
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:install": "playwright install chromium",
-    "test:ci": "npm run test:all && npm run test:e2e",
+    "test:ci": "npm run test:all && npm run test:render && npm run test:e2e",
     "serve:ssr:shell": "node dist/shell/server/server.mjs",
     "serve:ssr:mfe-customers": "node dist/mfe-customers/server/server.mjs",
     "serve:ssr:mfe-accounts": "node dist/mfe-accounts/server/server.mjs",
@@ -54,7 +54,7 @@
     ]
   },
   "private": true,
-  "packageManager": "npm@11.8.0",
+  "packageManager": "npm@12.2.3",
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
@@ -70,7 +70,7 @@
     "@angular/ssr": "^22.3.2",
     "@ngx-translate/core": "^18.2.0",
     "@ngx-translate/http-loader": "^18.2.0",
-    "@oxc-parser/binding-win32-x64-msvc": "^0.163.0",
+    "@oxc-parser/binding-win32-x64-msvc": "^0.165.1",
     "@softarc/native-federation-node": "^3.5.6",
     "cors": "^2.8.6",
     "es-module-shims": "^2.8.4",
@@ -91,9 +91,9 @@
     "@eslint/json": "^2.1.2",
     "@playwright/test": "^1.66.1",
     "@types/express": "^5.0.1",
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
-    "angular-eslint": "22.8.0",
+    "angular-eslint": "22.9.0",
     "concurrently": "10.1.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
@@ -104,7 +104,7 @@
     "msw": "^3.0.12",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",
-    "typescript-eslint": "8.76.0",
+    "typescript-eslint": "8.79.0",
     "vitest": "^5.1.2"
   },
   "msw": {
