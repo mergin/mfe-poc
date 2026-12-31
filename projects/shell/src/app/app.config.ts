@@ -20,7 +20,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withComponentInputBinding()),
     { provide: TitleStrategy, useClass: AppTitleStrategy },
     // HttpClient is provided here once and shared as a singleton with all MFEs.
-    // The authInterceptor runs for every request made by any MFE.
+    // The authInterceptor attaches tokens only to the configured API.
     provideHttpClient(withInterceptors([authInterceptor])),
     // API base URL is common to all microfrontends; provide it at the shell level so
     // services injected before a child route loads still have the token available.

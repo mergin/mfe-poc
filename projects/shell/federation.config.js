@@ -10,7 +10,7 @@ module.exports = withNativeFederation({
     ['@angular/*'],
     { includeSecondaries: { keepAll: true } },
   ),
-  sharedMappings: [],
+  sharedMappings: ['@shared/api'],
 
   skip: [
     'rxjs/ajax',

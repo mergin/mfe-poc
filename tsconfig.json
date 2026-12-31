@@ -15,6 +15,7 @@
     "target": "ES2022",
     "module": "preserve",
     "paths": {
+      "@shared/api": ["./shared/api/index.ts"],
       "@mocks/*": ["./mocks/*"],
       "@shell/*": ["./projects/shell/src/app/*"],
       "@mfe-customers/*": ["./projects/mfe-customers/src/app/*"],

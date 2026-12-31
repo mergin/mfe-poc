@@ -17,7 +17,13 @@
     "customers": "Customers | Microfrontend POC",
     "customerDetail": "Customer Detail | Microfrontend POC",
     "accounts": "Accounts | Microfrontend POC",
-    "accountDetail": "Account Detail | Microfrontend POC"
+    "accountDetail": "Account Detail | Microfrontend POC",
+    "remoteUnavailable": "Feature unavailable | Microfrontend POC"
+  },
+  "remoteUnavailable": {
+    "heading": "{{feature}} unavailable",
+    "message": "This feature could not be loaded. Please try again.",
+    "retry": "Try again"
   },
   "customers": {
     "list": {

@@ -17,6 +17,7 @@
     "test:render": "npm run test:render:shell && npm run test:render:customers && npm run test:render:accounts",
     "test:all:log": "bash scripts/test-all-log.sh",
     "test:e2e": "playwright test",
+    "test:local-deployment": "npm run build:all && playwright test --config playwright.local-deployment.config.ts",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:install": "playwright install chromium firefox webkit",
     "test:ci": "npm run test:all && npm run test:render && npm run test:e2e",

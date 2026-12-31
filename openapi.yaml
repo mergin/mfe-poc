@@ -1,11 +1,13 @@
 openapi: 3.0.1
 info:
   title: Mock API for mfe-poc
-  description: OpenAPI specification describing the mock backend used by the micro‑frontend proof‑of‑concept applications.
+  description: |
+    OpenAPI specification describing the mock backend used by the micro-frontend POC.
+    The mock handlers do not enforce authentication or simulate authorization failures.
   version: 1.0.0
 servers:
-  - url: http://localhost:4200
-    description: Local development server (MSW intercepts requests)
+  - url: https://api-gateway.example.com/v1
+    description: Placeholder gateway URL intercepted by MSW in local development
 paths:
   /customers:
     get:
@@ -37,6 +39,10 @@ paths:
                 $ref: '#/components/schemas/Customer'
         '404':
           description: Customer not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundError'
   /accounts:
     get:
       summary: Retrieve all accounts
@@ -67,8 +73,20 @@ paths:
                 $ref: '#/components/schemas/Account'
         '404':
           description: Account not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundError'
 components:
   schemas:
+    NotFoundError:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Customer not found
+      required:
+        - message
     Customer:
       type: object
       properties:

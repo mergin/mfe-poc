@@ -9,6 +9,7 @@ An Angular **micro-frontend proof-of-concept** built with [Native Federation](ht
 - [Getting started](#getting-started)
 - [How to run](#how-to-run)
 - [How to build](#how-to-build)
+- [Local federation release exercise](#local-federation-release-exercise)
 - [Server-side rendering (SSR)](#server-side-rendering-ssr)
 - [Linting and formatting](#linting-and-formatting)
 - [Styling](#styling)
@@ -20,6 +21,13 @@ An Angular **micro-frontend proof-of-concept** built with [Native Federation](ht
 - [Adapting for production](#adapting-for-production)
 
 ---
+
+## Local federation release exercise
+
+Run `npm run test:local-deployment` to build the applications and exercise a locally hosted
+remote promotion, failure recovery, and rollback in Chromium. The update is synthetic and the
+API remains mocked; see the [federation contract](docs/federation-contract.md#local-release-exercise)
+for details and limitations.
 
 ## Architecture
 
@@ -52,8 +60,8 @@ An Angular **micro-frontend proof-of-concept** built with [Native Federation](ht
 | Module federation  | `@angular-architects/native-federation` — ES import maps, no Webpack                                                                             |
 | Shared singletons  | `fromPackageJson({ singleton: true })` in each `federation.config.js`, with Angular secondary entry points retained                              |
 | HTTP client        | Provided **once** in the shell; automatically shared with all MFEs                                                                               |
-| Auth               | `authInterceptor` in the shell attaches `Authorization: Bearer <token>` to every request                                                         |
-| API base URL       | `API_BASE_URL` injection token provided in the shell as `https://api-gateway.example.com/v1`                                                     |
+| Auth               | `authInterceptor` in the shell attaches the placeholder bearer token only to the configured API                                                  |
+| API base URL       | Shared `API_BASE_URL` injection token provided by the shell and each standalone remote as `https://api-gateway.example.com/v1`                   |
 | Translations       | `TranslateService` provided in the shell or by each MFE when running standalone                                                                  |
 | Change detection   | `OnPush` everywhere                                                                                                                              |
 | State              | Angular `resource()` + signals                                                                                                                   |
@@ -626,6 +634,8 @@ All E2E specs live under the top-level `e2e/` folder and are grouped by domain:
 
 - `e2e/shell/navigation.spec.ts` — shell navigation between remotes
 - `e2e/shell/accessibility.spec.ts` — axe scans of shell-hosted and standalone route states
+- `e2e/shell/remote-failure.spec.ts` — remote outage recovery and retry
+- `e2e/shell/shared-api.spec.ts` — API token availability in hosted and standalone remotes
 - `e2e/shell/preferences.spec.ts` — text spacing, focus preferences, and navigation target sizes
 - `e2e/shell/typography.spec.ts` — local Roboto loading and text styling across applications
 - `e2e/customers/list-detail.spec.ts` — customers list, detail, and back navigation
