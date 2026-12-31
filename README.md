@@ -594,8 +594,8 @@ Common patterns across all projects:
 | `npm run test:all:log`     | Runs unit + render + e2e and writes a consolidated `test-result.log`     |
 | `npm run test:e2e`         | Runs Playwright end-to-end tests from `e2e/`                             |
 | `npm run test:e2e:headed`  | Runs Playwright in headed mode for local debugging                       |
-| `npm run test:e2e:install` | Installs Chromium for Playwright                                         |
-| `npm run test:ci`          | Runs `test:all` (unit) and `test:e2e` (end-to-end)                       |
+| `npm run test:e2e:install` | Installs Chromium, Firefox, and WebKit for Playwright                    |
+| `npm run test:ci`          | Runs unit, render, and end-to-end tests                                  |
 
 ### Quick run
 
@@ -609,7 +609,7 @@ npm run test:e2e
 # Run render-only tests (*.render.spec.ts)
 npm run test:render
 
-# Run full CI-equivalent suite (unit + e2e)
+# Run full CI-equivalent suite (unit + render + e2e)
 npm run test:ci
 
 # Run unit + render + e2e with consolidated log output
@@ -621,7 +621,8 @@ npm run test:all:log
 All E2E specs live under the top-level `e2e/` folder and are grouped by domain:
 
 - `e2e/shell/navigation.spec.ts` — shell navigation between remotes
-- `e2e/shell/accessibility.spec.ts` — axe scans for the four loaded list and detail routes
+- `e2e/shell/accessibility.spec.ts` — axe scans of shell-hosted and standalone route states
+- `e2e/shell/preferences.spec.ts` — text spacing, focus preferences, and navigation target sizes
 - `e2e/customers/list-detail.spec.ts` — customers list, detail, and back navigation
 - `e2e/accounts/list-detail.spec.ts` — accounts list, detail, and back navigation
 
@@ -629,6 +630,7 @@ Playwright uses `playwright.config.ts` with:
 
 - `baseURL: http://localhost:4200`
 - separate `webServer` entries that wait for both remote entries and the shell
+- Chromium, Firefox, and WebKit projects
 - reporters: HTML + JUnit (`test-results/e2e-junit.xml`)
 
 The axe scans run with `npm run test:e2e` (and therefore `npm run test:ci`), or on their own with
@@ -734,7 +736,7 @@ The CI workflow in `.github/workflows/ci.yml` runs:
 
 1. `npm ci`
 2. `npm run lint`
-3. `npm run test:e2e:install`
+3. `npm run test:e2e:install -- --with-deps`
 4. `npm run test:ci`
 
 If CI fails, use this checklist:
@@ -743,7 +745,7 @@ If CI fails, use this checklist:
   - Run `npm ci` locally and ensure `package-lock.json` is committed and in sync with `package.json`.
 
 - **`test:e2e:install` fails**
-  - Usually transient network/download issues when fetching Playwright Chromium.
+  - Usually transient network/download issues when fetching Playwright browsers.
   - Re-run the pipeline; if persistent, verify npm registry/network restrictions in CI.
 
 - **`test:ci` fails in E2E**
@@ -768,8 +770,8 @@ Pipeline steps:
 
 1. `npm ci`
 2. `npm run lint`
-3. `npm run test:e2e:install`
-4. `npm run test:ci` (unit + e2e)
+3. `npm run test:e2e:install -- --with-deps`
+4. `npm run test:ci` (unit + render + e2e)
 
 On every run, CI uploads `playwright-junit` and publishes Playwright PR annotations.
 On failures, it also uploads `playwright-report` and `playwright-test-results` artifacts.

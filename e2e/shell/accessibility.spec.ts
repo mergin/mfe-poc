@@ -65,42 +65,57 @@ for (const route of [
   { path: '/accounts', loading: 'Loading accounts…', error: 'Failed to load accounts.' },
   { path: '/accounts/a-001', loading: 'Loading account…', error: 'Failed to load account.' },
 ]) {
-  test(`scans loading and error states on ${route.path}`, async ({ page }, testInfo) => {
-    await page.addInitScript(path => {
-      const originalFetch = window.fetch.bind(window);
-      window.fetch = async (...args) => {
-        const request = args[0];
-        const url = new URL(
-          request instanceof Request ? request.url : String(request),
-          location.href,
-        );
-        if (url.hostname === 'api-gateway.example.com' && url.pathname === `/v1${path}`) {
-          await new Promise<void>(resolve => {
-            window.addEventListener('release-api-error', () => resolve(), { once: true });
-            Reflect.set(window, 'apiRequestWaiting', true);
-          });
-          return new Response('{"message":"Server error"}', {
-            status: 500,
-            headers: { 'Content-Type': 'application/json' },
-          });
-        }
-        return originalFetch(...args);
-      };
-    }, route.path);
+  for (const deployment of [
+    { name: 'shell', origin: '' },
+    {
+      name: 'standalone',
+      origin: route.path.startsWith('/customers')
+        ? 'http://localhost:4201'
+        : 'http://localhost:4202',
+    },
+  ]) {
+    test(`scans ${deployment.name} loading and error states on ${route.path}`, async ({
+      page,
+    }, testInfo) => {
+      await page.addInitScript(path => {
+        const originalFetch = window.fetch.bind(window);
+        window.fetch = async (...args) => {
+          const request = args[0];
+          const url = new URL(
+            request instanceof Request ? request.url : String(request),
+            location.href,
+          );
+          if (url.hostname === 'api-gateway.example.com' && url.pathname === `/v1${path}`) {
+            await new Promise<void>(resolve => {
+              window.addEventListener('release-api-error', () => resolve(), { once: true });
+              Reflect.set(window, 'apiRequestWaiting', true);
+            });
+            return new Response('{"message":"Server error"}', {
+              status: 500,
+              headers: { 'Content-Type': 'application/json' },
+            });
+          }
+          return originalFetch(...args);
+        };
+      }, route.path);
 
-    await page.goto(route.path);
-    await page.waitForFunction(() => Reflect.get(window, 'apiRequestWaiting') === true);
-    await expect(page.getByRole('status')).toContainText(route.loading);
-    await expect(page.getByRole('status')).toHaveAttribute('aria-live', 'polite');
-    expectNoViolations(
-      await scanAccessibility(page, testInfo, 'axe-loading'),
-      `${route.path} loading`,
-    );
+      await page.goto(`${deployment.origin}${route.path}`);
+      await page.waitForFunction(() => Reflect.get(window, 'apiRequestWaiting') === true);
+      await expect(page.getByRole('status')).toContainText(route.loading);
+      await expect(page.getByRole('status')).toHaveAttribute('aria-live', 'polite');
+      expectNoViolations(
+        await scanAccessibility(page, testInfo, 'axe-loading'),
+        `${deployment.name} ${route.path} loading`,
+      );
 
-    await page.evaluate(() => window.dispatchEvent(new Event('release-api-error')));
-    await expect(page.getByRole('alert')).toContainText(route.error);
-    expectNoViolations(await scanAccessibility(page, testInfo, 'axe-error'), `${route.path} error`);
-  });
+      await page.evaluate(() => window.dispatchEvent(new Event('release-api-error')));
+      await expect(page.getByRole('alert')).toContainText(route.error);
+      expectNoViolations(
+        await scanAccessibility(page, testInfo, 'axe-error'),
+        `${deployment.name} ${route.path} error`,
+      );
+    });
+  }
 }
 
 test('scans the whole page and reports injected accessibility violations', async ({

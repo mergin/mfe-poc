@@ -27,8 +27,8 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Install Playwright Chromium
-        run: npm run test:e2e:install
+      - name: Install Playwright browsers and system dependencies
+        run: npm run test:e2e:install -- --with-deps
 
       - name: Run unit + e2e tests
         run: npm run test:ci

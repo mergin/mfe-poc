@@ -1,6 +1,7 @@
 <a
   class="skip-link"
   href="#main-content"
+  tabindex="0"
   (click)="skipToMain($event)"
 >
   {{ 'nav.skipToMain' | translate }}
@@ -15,6 +16,7 @@
     <span routerLinkActive="active">
       <a
         routerLink="/customers"
+        tabindex="0"
         routerLinkActive="current"
         ariaCurrentWhenActive="page"
         [routerLinkActiveOptions]="{ exact: true }"
@@ -25,6 +27,7 @@
     <span routerLinkActive="active">
       <a
         routerLink="/accounts"
+        tabindex="0"
         routerLinkActive="current"
         ariaCurrentWhenActive="page"
         [routerLinkActiveOptions]="{ exact: true }"
